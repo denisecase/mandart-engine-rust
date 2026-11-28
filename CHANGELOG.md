@@ -17,6 +17,26 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ### Added
 
+- Initial Rust computational engine for MandArt fractal art.
+- Cargo workspace with shared core, native CLI, and WebAssembly crates.
+- Rust 2024 edition and locked workspace dependencies.
+- Mandelbrot and generalized fractal calculations with configurable powers.
+- Fractional iteration calculations with configurable magnification,
+  center coordinates, rotation, and escape radius.
+- Configurable color palettes, color spacing, and interior colors.
+- Shared picture definition parsing for existing `.mandart` files.
+- Row-major grid representation and reconstruction.
+- CSV serialization and deserialization of iteration and color grids.
+- PNG image generation and WebAssembly-compatible RGBA output.
+- Precision-preserving iteration grid caching for responsive recoloring.
+- Documented computational architecture and mathematical rotation conventions.
+- Native integration and documentation tests.
+- WebAssembly API and grid cache integration tests.
+- Repeatable development, dependency auditing, verification, and release scripts.
+- Strict formatting and Clippy verification.
+- GitHub Actions workflows for pre-release verification, link checking,
+  SBOM generation, and release publication.
+
 ---
 
 ## Notes on Versioning and Releases
@@ -61,6 +81,11 @@ node --version
 node -p "process.versions.uv"
 which node
 where.exe node
+
+# recommended
+uvx gha-tools autoupdate --pin=all --write .github/workflows
+uvx zizmor@latest .github/ --fix=all
+npx markdownlint-cli2 --fix
 
 cargo generate-lockfile
 ./2_install_deps.sh

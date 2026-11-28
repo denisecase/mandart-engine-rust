@@ -1,52 +1,85 @@
 # Rotation
 
-Challenge:
+## Purpose
 
-Given the Bhj1.mandart inputs, the SwiftUI MandArt program shows the needle pointing to the left. But in the Rust WASM version, the needle is pointing up - 90 degrees off. 
+Preserve the orientation of existing MandArt picture definitions
+created with the original SwiftUI application.
 
-Source: get_grid_from_shape_inputs.rs
+## Reference Artwork
 
+The `Bhj1.mandart` picture definition provides a historical
+orientation reference.
 
-## 1. Coordinate System Differences
+- Expected orientation: needle pointing left.
+- Original Rust implementation: needle pointing up.
+- Corrected Rust implementation: needle pointing left.
 
-- SwiftUI uses a coordinate system where the origin (0,0) is at the top-left corner of the view, with the y-axis increasing downward.
+## Rotation Convention
 
-- Rust (Canvas/WebGL) typically uses a coordinate system where the origin (0,0) is at the bottom-left corner, with the y-axis increasing upward.
+The picture definition stores `theta` in degrees.
 
-## 2. Angle Interpretation Difference
-- SwiftUI rotations are often measured clockwise from the top.
-- Rust/WebGL usually measure counterclockwise from the right or left.
+The Rust engine converts this angle to radians and applies
+an additional rotation for compatibility with the original
+MandArt application.
 
-## Corrected Theta in Rust
+The implemented transformation is:
 
-let corrected_theta = -theta + std::f64::consts::FRAC_PI_2;
+```rust
+let theta_r = std::f64::consts::PI * (-shape_inputs.theta) / 180.0;
 
+let theta_rust =
+    -theta_r + std::f64::consts::FRAC_PI_2 + std::f64::consts::PI;
+```
 
+Mathematically:
 
-## Also in source file
+$$
+\theta_{\mathrm{rust}}
+= \frac{\pi\theta_{\mathrm{degrees}}}{180}
++ \frac{3\pi}{2}
+$$
 
-> Why is theta only mentioned in > 3 power?
+## Coordinate Transformation
 
-/// **Computes complex power for Mandelbrot iterations.**
-fn complex_pow(base_x: f64, base_y: f64, power_real: i32) -> (f64, f64) {
-    if power_real == 2 {
-        let x_temp = base_x * base_x - base_y * base_y;        let new_y = 2.0 * base_x * base_y;
-        (x_temp, new_y)
-    } else if power_real == 3 {
-        let x_squared = base_x * base_x;
-        let y_squared = base_y * base_y;
+Image coordinates are converted to centered, scaled offsets
+and then rotated into the complex plane.
 
-        let x_temp = (x_squared - 3.0 * y_squared) * base_x;
-        let new_y = (3.0 * x_squared - y_squared) * base_y;
-        (x_temp, new_y)
-    } else {
-        let r = (base_x * base_x + base_y * base_y).sqrt();
-        let theta = base_y.atan2(base_x);
-        let new_r = r.powi(power_real);
-        let new_theta = (power_real as f64) * theta;
+```rust
+let x0 = x_center + d_x * theta_rust.cos() - d_y * theta_rust.sin();
+let y0 = y_center + d_x * theta_rust.sin() + d_y * theta_rust.cos();
+```
 
-        let new_x = new_r * new_theta.cos();
-        let new_y = new_r * new_theta.sin();
-        (new_x, new_y)
-    }
-}
+REQ: Apply the picture rotation consistently for all
+Mandelbrot powers.
+
+REQ: Preserve the orientation of existing MandArt artwork.
+
+## Picture Rotation vs. Complex Exponentiation
+
+Two distinct angles occur in the computational engine:
+
+- **Picture rotation:** determines how image coordinates map
+  into the complex plane.
+- **Complex argument:** determines the angular component of
+  a complex number during exponentiation.
+
+Complex exponentiation uses direct algebraic formulas for
+powers 2 and 3. Other integer powers use polar coordinates:
+
+$$
+(re^{i\phi})^p = r^p e^{ip\phi}
+$$
+
+The complex argument is calculated using `atan2`.
+It is independent of the picture rotation parameter.
+
+## Verification
+
+- Verify that `Bhj1.mandart` retains its expected orientation.
+- Verify that changing picture rotation changes the iteration grid.
+- Verify rotation behavior for multiple Mandelbrot powers.
+- Preserve row-major ordering as specified in [ARCH.md](ARCH.md).
+
+## Implementation
+
+See [get_grid_from_shape_inputs.rs](mandart-core/src/get_grid_from_shape_inputs.rs).
