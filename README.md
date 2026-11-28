@@ -1,5 +1,16 @@
 # MandArt Engine (Rust)
 
+[![Rust](https://img.shields.io/badge/Rust-2024-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![Cargo](https://img.shields.io/badge/Cargo-managed-000000?logo=rust)](https://doc.rust-lang.org/cargo/)
+[![WebAssembly](https://img.shields.io/badge/WebAssembly-WASM-654FF0?logo=webassembly&logoColor=white)](https://webassembly.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-LTS-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![wasm-pack](https://img.shields.io/badge/wasm--pack-enabled-654FF0)](https://rustwasm.github.io/wasm-pack/)
+
+[![Pre-release Rust](https://github.com/denisecase/mandart-engine-rust/actions/workflows/pre-release-rust.yml/badge.svg)](https://github.com/denisecase/mandart-engine-rust/actions/workflows/pre-release-rust.yml)
+[![Links](https://github.com/denisecase/mandart-engine-rust/actions/workflows/links.yml/badge.svg)](https://github.com/denisecase/mandart-engine-rust/actions/workflows/links.yml)
+[![SBOM](https://github.com/denisecase/mandart-engine-rust/actions/workflows/sbom.yml/badge.svg)](https://github.com/denisecase/mandart-engine-rust/actions/workflows/sbom.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/denisecase/mandart-engine-rust)](https://github.com/denisecase/mandart-engine-rust/releases/latest)
+
 A Rust computational engine for generating and coloring mathematical
 fractal art, with native command-line and browser-based WebAssembly
 (WASM) interfaces.
