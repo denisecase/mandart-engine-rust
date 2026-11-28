@@ -46,7 +46,7 @@ pub fn api_get_grid_from_shape_inputs(js_inputs: JsValue) -> Result<JsValue, JsV
             return Err(JsValue::from_str(&format!(
                 "Failed to parse shape inputs: {}",
                 err
-            )))
+            )));
         }
     };
 

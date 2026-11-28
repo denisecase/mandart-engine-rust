@@ -1,15 +1,64 @@
+# ============================================================
+# mandart-core/Cargo.toml (RUST-CORE-CRATE)
+# ============================================================
+# Updated: 2026-11-28
+#
+# WHAT: Cargo manifest for the MandArt computational engine.
+#
+# WHEN: Use when building the native CLI or WebAssembly interface.
+#
+# WHY: Centralize mathematical calculations, grid coloring,
+#      image generation, and data processing in a shared library.
+#      Avoid duplicating computational logic across interfaces.
+#
+# HOW: From the workspace root, run ./3_build_and_test.sh.
+#
+# REQ: Maintain compatibility with native and WebAssembly targets.
+# REQ: Preserve numerical accuracy across supported platforms.
+#
+# OBS: Cargo.lock records resolved workspace dependency versions.
+# OBS: Both mandart-cli and mandart-wasm depend on mandart-core.
+# OBS: The core library is independent of the user interface.
+#
+# SKILLS: Rust, Cargo, TOML, numerical computing, image processing,
+#         serialization, and cross-platform library development.
+# ============================================================
+
 [package]
 name = "mandart-core"
 version = "0.1.0"
-edition = "2021"
+
+# WHY: Use the Rust 2024 language edition.
+edition = "2024"
+description = "Core computational library for the MandArt fractal art engine"
+repository = "https://github.com/denisecase/mandart-engine-rust"
 
 [dependencies]
+
+# === Serialization ===
+
+# WHY: Serialize and deserialize shape and color input structures.
 serde = { version = "1.0.218", features = ["derive"] }
+
+# WHY: Read and process JSON-based MandArt picture definitions.
 serde_json = "1.0.139"
+
+# WHY: Read TOML-based application configuration.
 toml = "0.8.20"
+
+# === Logging ===
+
+# WHY: Provide a common logging interface without requiring
+#      a platform-specific logging implementation.
 log = "0.4.26"
-# csv = "1.3"  # Core handles CSV since both CLI and WASM need it.
+
+# === Image Processing ===
+
+# WHY: Create RGB images from colored iteration grids
+#      and support PNG image generation.
 image = "0.25.5"
 
 [lib]
-crate-type = ["rlib"]  # Pure Rust library
+
+# WHY: Produce a pure Rust library for consumption by other crates.
+crate-type = ["rlib"]

@@ -1,37 +1,98 @@
+# ============================================================
+# mandart-wasm/Cargo.toml (RUST-WASM-CRATE)
+# ============================================================
+# Updated: 2026-11-28
+#
+# WHAT: Cargo manifest for the MandArt WebAssembly interface.
+#
+# WHEN: Use when building the MandArt engine for web browsers.
+#
+# WHY: Expose Rust mathematical calculations and image generation
+#      to JavaScript while sharing the native computational engine.
+#
+# HOW: From the workspace root, run ./5_release_wasm.sh.
+#
+# REQ: Maintain compatibility with mandart-core.
+# REQ: Preserve the public JavaScript API.
+#
+# OBS: Cargo.lock records resolved workspace dependency versions.
+# OBS: wasm-pack generates WASM binaries and JavaScript bindings.
+# OBS: Deployment artifacts are generated in public/pkg/.
+#
+# SKILLS: Rust, Cargo, TOML, WebAssembly, JavaScript
+#         interoperability, and dependency management.
+# ============================================================
+
 [package]
 name = "mandart-wasm"
 version = "0.1.0"
-edition = "2021"
+
+# WHY: Use the Rust 2024 language edition.
+edition = "2024"
+description = "WebAssembly interface for the MandArt fractal art engine"
+repository = "https://github.com/denisecase/mandart-engine-rust"
 
 [dependencies]
-# Internal dependency (ensure correct path)
+
+# === Internal Dependencies ===
+
+# WHY: Share mathematical calculations and image generation
+#      with the native computational engine.
 mandart-core = { path = "../mandart-core" }
 
-# Logging
+# === Logging ===
+
+# WHY: Provide a common logging interface.
 log = "0.4"
+
+# WHY: Forward Rust log messages to the browser console.
 console_log = { version = "1.0", optional = true }
+
+# WHY: Report Rust panic information in the browser console.
 console_error_panic_hook = { version = "0.1", optional = true }
 
-# Serialization
+# === Serialization ===
+
+# WHY: Serialize and deserialize Rust data structures.
 serde = { version = "1.0", features = ["derive"] }
+
+# WHY: Process JSON-based MandArt picture definitions.
 serde_json = "1.0"
+
+# WHY: Convert between Rust data structures and JavaScript values.
 serde-wasm-bindgen = "0.6"
 
-# WASM bindings
+# === WASM Bindings ===
+
+# WHY: Expose Rust functions and types to JavaScript.
 wasm-bindgen = { version = "0.2", features = ["serde-serialize"] }
 
-# JS & Web API bindings
+# === JavaScript and Web API Bindings ===
+
+# WHY: Access native JavaScript types, including Array and Float64Array.
 js-sys = "0.3"
+
+# WHY: Access browser APIs, including the developer console.
 web-sys = { version = "0.3", features = ["console"] }
 
-# Image processing
-image = "0.25.5"  # Add this for PNG generation
+# === Image Processing ===
 
-# Base64 encoding/decoding
+# WHY: Support RGB image processing and PNG generation.
+image = "0.25.5"
+
+# === Base64 Encoding and Decoding ===
+
+# OBS: Retained for reference; not currently enabled.
 # base64 = "0.22.1"
 
 [lib]
+
+# WHY: cdylib supports WebAssembly binary generation.
+# WHY: rlib supports native Rust library compilation and testing.
 crate-type = ["cdylib", "rlib"]
 
 [features]
+
+# WHY: Enable browser-specific logging and panic diagnostics
+#      when building the WebAssembly release.
 wasm = ["console_log", "console_error_panic_hook"]

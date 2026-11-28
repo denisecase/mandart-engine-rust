@@ -2,8 +2,8 @@
 
 use log::info;
 use serde::{Deserialize, Serialize};
-use std::collections::hash_map::DefaultHasher;
 use std::collections::HashMap;
+use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use wasm_bindgen::prelude::*;
 
@@ -47,7 +47,7 @@ impl From<&JsArtImageShapeInputs> for SimpleGridCacheKey {
 
 // Cache size control
 const MAX_CACHE_SIZE: usize = 5; // Maximum number of grids to cache
-                                 // Limit for image dimensions to prevent excessive memory allocation
+// Limit for image dimensions to prevent excessive memory allocation
 const MAX_IMAGE_DIMENSION: u32 = 10_000;
 const MAX_TOTAL_PIXELS: u32 = 100_000_000;
 

@@ -1,13 +1,57 @@
+# ============================================================
+# mandart-cli/Cargo.toml (RUST-CLI-CRATE)
+# ============================================================
+# Updated: 2026-11-28
+#
+# WHAT: Cargo manifest for the MandArt command-line application.
+#
+# WHEN: Use when generating MandArt images and iteration grids
+#       from the command line.
+#
+# WHY: Provide a native interface to the shared computational
+#      engine without requiring a browser or graphical interface.
+#
+# HOW: From the workspace root, run ./4_run.sh.
+#
+# REQ: Maintain compatibility with mandart-core.
+#
+# OBS: Cargo.lock records resolved workspace dependency versions.
+# OBS: Input and output directories are configured in config.toml.
+# OBS: Generated CSV grids and PNG images are written to output/
+#      by default.
+#
+# SKILLS: Rust, Cargo, TOML, command-line applications,
+#         logging, and dependency management.
+# ============================================================
+
 [package]
 name = "mandart-cli"
 version = "0.1.0"
-edition = "2021"
+
+# WHY: Use the Rust 2024 language edition.
+edition = "2024"
+description = "Command-line interface for the MandArt fractal art engine"
+repository = "https://github.com/denisecase/mandart-engine-rust"
 
 [dependencies]
-mandart-core = { path = "../mandart-core" }  # Uses core's CSV handling
+
+# === Internal Dependencies ===
+
+# WHY: Reuse mathematical calculations, grid coloring,
+#      CSV handling, and image generation from the core library.
+mandart-core = { path = "../mandart-core" }
+
+# === Logging ===
+
+# WHY: Configure native logging through environment variables.
 env_logger = "0.11.6"
+
+# WHY: Provide a common logging interface shared with mandart-core.
 log = "0.4.26"
 
 [[bin]]
+
+# WHY: Explicitly identify the executable and its entry point.
+# REQ: The binary name must match the name used in 4_run.sh.
 name = "main"
 path = "src/main.rs"

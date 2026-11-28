@@ -1,7 +1,12 @@
 {
   "name": "mandart-wasm",
   "type": "module",
+  "description": "WebAssembly interface for the MandArt fractal art engine",
   "version": "0.1.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/denisecase/mandart-engine-rust"
+  },
   "files": [
     "mandart_wasm_bg.wasm",
     "mandart_wasm.js",

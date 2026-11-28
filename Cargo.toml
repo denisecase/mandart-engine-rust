@@ -1,36 +1,123 @@
+# ============================================================
+# Cargo.toml (RUST-WASM-WORKSPACE)
+# ============================================================
+# Updated: 2026-11-28
+#
+# WHAT: Root Cargo manifest for the MandArt Rust workspace.
+#
+# WHEN: Use when managing dependencies, building, testing,
+#       or preparing native and WebAssembly releases.
+#
+# WHY: Centralize workspace configuration and coordinate
+#      the shared computational engine and its interfaces.
+#
+# HOW: From the workspace root, run the numbered development
+#      scripts documented in README.md.
+#
+# REQ: Use the current stable Rust toolchain.
+# REQ: Track Cargo.lock for reproducible builds.
+# REQ: Maintain compatibility with native and WASM targets.
+#
+# OBS: The root package supports workspace integration tests.
+# OBS: Each workspace member has its own Cargo.toml.
+# OBS: Cargo resolves dependencies across workspace members.
+# OBS: Cargo.lock records the resolved dependency versions.
+#
+# SKILLS: Rust, Cargo, TOML, workspace management,
+#         dependency management, and cross-platform development.
+# ============================================================
+
 [package]
 name = "mandart-engine-rust"
 version = "0.1.0"
-edition = "2021"
+
+# WHY: Use the Rust 2024 language edition.
+edition = "2024"
+
+description = "Rust computational engine for generating and coloring mathematical fractal art"
+repository = "https://github.com/denisecase/mandart-engine-rust"
 
 [workspace]
+
+# WHY: Separate mathematical calculations from native
+#      and browser-based application interfaces.
 members = [
     "mandart-core",
     "mandart-cli",
-    "mandart-wasm"
+    "mandart-wasm",
 ]
 
-resolver = "2"  # Ensure all dependencies are unified
+# WHY: Use Rust 2024 dependency resolution with
+#      Rust-version-aware compatibility handling.
+resolver = "3"
 
 [dependencies]
-mandart-core = { path = "mandart-core" }  # Add this so tests can access `core`
 
+# === Internal Dependencies ===
+
+# WHY: Allow root integration tests to access the core library.
+mandart-core = { path = "mandart-core" }
+
+# === Encoding ===
+
+# WHY: Encode and decode binary data as Base64 strings.
 base64 = "0.22.1"
-console_error_panic_hook = { version = "0.1.7", optional = true }
-console_log = { version = "1.0.0", optional = true }
-csv = "1.3.1"
-env_logger = "0.11.6"
-image = "0.25.5"
+
+# === Logging and Diagnostics ===
+
+# WHY: Provide a common logging interface.
 log = "0.4.26"
+
+# WHY: Configure native logging through environment variables.
+env_logger = "0.11.6"
+
+# WHY: Forward Rust log messages to the browser console.
+console_log = { version = "1.0.0", optional = true }
+
+# WHY: Report Rust panic information in the browser console.
+console_error_panic_hook = { version = "0.1.7", optional = true }
+
+# === CSV Processing ===
+
+# WHY: Support reading and writing CSV iteration grids.
+csv = "1.3.1"
+
+# === Image Processing ===
+
+# WHY: Support RGB image processing and PNG generation.
+image = "0.25.5"
+
+# === Serialization and Configuration ===
+
+# WHY: Serialize and deserialize Rust data structures.
 serde = { version = "1.0.218", features = ["derive"] }
-serde-wasm-bindgen = { version = "0.6.5", optional = true }
+
+# WHY: Process JSON-based MandArt picture definitions.
 serde_json = "1.0.139"
-tempfile = "3.17.1"
+
+# WHY: Read TOML-based application configuration.
 toml = "0.8.20"
+
+# WHY: Convert between Rust data structures and JavaScript values.
+serde-wasm-bindgen = { version = "0.6.5", optional = true }
+
+# === Temporary Files ===
+
+# WHY: Support temporary files and directories.
+tempfile = "3.17.1"
+
+# === WASM and Web API Bindings ===
+
+# WHY: Expose Rust functions and types to JavaScript.
 wasm-bindgen = { version = "0.2.100", features = ["serde-serialize"], optional = true }
+
+# WHY: Access browser APIs, including the developer console.
 web-sys = { version = "0.3.77", features = ["console"] }
 
 [features]
+
+# WHY: Allow optional WebAssembly capabilities to be enabled
+#      explicitly without requiring them for every build.
 wasm-bindgen = ["dep:wasm-bindgen"]
 serde-wasm-bindgen = ["dep:serde-wasm-bindgen"]
 console_error_panic_hook = ["dep:console_error_panic_hook"]
