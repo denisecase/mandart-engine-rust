@@ -64,6 +64,10 @@ where.exe node
 
 cargo generate-lockfile
 ./2_install_deps.sh
+
+cargo fmt --all
+cargo clippy --fix --allow-dirty
+
 ./3_build_and_test.sh
 ./4_run.sh
 ./5_release_wasm.sh

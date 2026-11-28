@@ -22,7 +22,6 @@ set -euo pipefail
 
 echo "=== Check formatting ==="
 
-cargo fmt --all
 cargo fmt --all -- --check
 
 echo "=== Check workspace ==="
@@ -39,7 +38,6 @@ cargo test --workspace --all-features --locked
 
 echo "=== Run Clippy ==="
 
-cargo clippy --fix --allow-dirty
 cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 
 echo "=== Check WebAssembly target ==="

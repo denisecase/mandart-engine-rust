@@ -1,0 +1,135 @@
+# ============================================================
+# .github/workflows/pre-release-rust.yml (ALL-RUST-REPOS)
+# ============================================================
+# Updated: 2026-11-28
+#
+# WHAT: Verify the Rust workspace and build WebAssembly artifacts
+#       before publishing a GitHub Release.
+#
+# WHEN: Run on pushes to main, pull requests targeting main,
+#       and manual requests.
+#
+# WHY: Establish a verified computational baseline before release.
+# WHY: Detect compilation, testing, formatting, dependency,
+#      and interoperability problems.
+# WHY: Reuse the same verification scripts used locally.
+#
+# REQ: Use locked project dependency versions.
+# REQ: Pass native and WebAssembly integration tests.
+# REQ: Pass strict Clippy and formatting checks.
+# REQ: Build verified WebAssembly distribution artifacts.
+# REQ: Never create or modify Git tags automatically.
+# REQ: Never publish a GitHub Release automatically here.
+#
+# OBS: release-on-tag.yml handles GitHub Release publication.
+# OBS: sbom.yml handles repository dependency inventories.
+# OBS: GitHub-hosted runners provide Rust and rustup.
+# OBS: Generated artifacts are not committed by this workflow.
+#
+# SKILLS: Rust, Cargo, WebAssembly, Node.js, GitHub Actions,
+#         automated testing, and continuous integration.
+# ============================================================
+
+name: Pre-release Rust
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pre-release-rust-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify Rust and WebAssembly
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      # ============================================================
+      # === A) ASSEMBLE: Checkout and configure environment ===
+      # ============================================================
+
+      - name: A1) Checkout repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: A2) Configure Rust toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rustup update stable
+          rustup default stable
+          rustup component add rustfmt clippy
+          rustup target add wasm32-unknown-unknown
+        # WHY: Use the stable Rust toolchain with native
+        # and WebAssembly compilation support.
+
+      - name: A3) Install Rust development tools
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cargo install --locked cargo-outdated
+          cargo install --locked cargo-audit
+          cargo install --locked wasm-pack
+        # WHY: Provide the tools required by the existing
+        # dependency verification and WASM release scripts.
+
+      - name: A4) Inspect development environment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rustup show
+          rustc --version
+          cargo --version
+          cargo outdated --version
+          cargo audit --version
+          wasm-pack --version
+          node --version
+          node -p "process.versions.uv"
+          npm --version
+        # WHY: Record the actual tool versions used during
+        # verification and artifact generation.
+
+      # ============================================================
+      # === B) VERIFY: Dependencies, compilation, and tests ===
+      # ============================================================
+
+      - name: B1) Verify project dependencies
+        shell: bash
+        run: bash ./2_install_deps.sh
+        # WHY: Fetch locked dependencies, inspect available
+        # updates, and perform a security audit.
+
+      - name: B2) Build and verify WebAssembly package
+        shell: bash
+        run: bash ./5_release_wasm.sh
+        # WHY: The release script invokes 3_build_and_test.sh
+        # before generating WebAssembly distribution artifacts.
+        # OBS: Avoid running the complete verification suite twice.
+
+      # ============================================================
+      # === C) PUBLISH: Upload verified workflow artifacts ===
+      # ============================================================
+
+      - name: C1) Upload WebAssembly distribution
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: mandart-wasm
+          path: public/pkg/
+          if-no-files-found: error
+        # WHY: Preserve the verified WebAssembly distribution
+        # for inspection and subsequent use.
