@@ -97,7 +97,7 @@ git push origin :refs/tags/vX.Z.Y
 
 ## Links
 
-[Unreleased]: https://github.com/pup-pack/pup-up/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/pup-pack/pup-up/releases/tag/v0.1.0
+[Unreleased]: https://github.com/denisecase/mandart-engine-rust/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/denisecase/mandart-engine-rust/releases/tag/v0.1.0
 
 <!-- markdownlint-enable MD024 -->
