@@ -72,9 +72,6 @@ wasm-bindgen = { version = "0.2", features = ["serde-serialize"] }
 # WHY: Access native JavaScript types, including Array and Float64Array.
 js-sys = "0.3"
 
-# WHY: Access browser APIs, including the developer console.
-web-sys = { version = "0.3", features = ["console"] }
-
 # === Image Processing ===
 
 # WHY: MandArt generates PNG images and does not require
@@ -82,10 +79,13 @@ web-sys = { version = "0.3", features = ["console"] }
 # WHY: Reduce transitive dependencies and build overhead.
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 
-# === Base64 Encoding and Decoding ===
+[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
 
-# OBS: Retained for reference; not currently enabled.
-# base64 = "0.23.1"
+# === WebAssembly Testing ===
+
+# WHY: Execute integration tests in a real WebAssembly runtime.
+# OBS: Required only for testing, not production releases.
+wasm-bindgen-test = "0.3"
 
 [lib]
 

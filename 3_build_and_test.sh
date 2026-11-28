@@ -46,4 +46,11 @@ echo "=== Check WebAssembly target ==="
 
 cargo check -p mandart-wasm --target wasm32-unknown-unknown --features wasm --locked
 
+echo "=== Run WebAssembly integration tests ==="
+
+# WHY: Native Cargo tests do not execute WebAssembly bindings.
+# REQ: Verify the WASM API in an actual JavaScript runtime.
+# REQ: Preserve locked dependency versions.
+wasm-pack test --node mandart-wasm --locked
+
 echo "All workspace verification checks passed."

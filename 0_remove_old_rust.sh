@@ -1,6 +1,6 @@
 #!/bin/bash
 
-echo "🔍 Checking for existing Rust installations..."
+echo "Checking for existing Rust installations..."
 
 # Common Rust locations
 RUST_LOCATIONS=(

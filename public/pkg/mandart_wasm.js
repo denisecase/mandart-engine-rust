@@ -342,26 +342,6 @@ export function api_get_image_from_inputs(js_shape_inputs, js_color_inputs) {
 }
 
 /**
- * **WASM API: Extract inputs from a PictureDefinition JSON string**
- *
- * This function parses a PictureDefinition JSON string and extracts
- * shape and color inputs for Mandelbrot grid generation.
- *
- * @param {string} picdef_json - The JSON string representing a PictureDefinition
- * @returns {[JsArtImageShapeInputs, JsArtImageColorInputs]} A tuple containing:
- *   - Shape inputs for grid calculation
- *   - Color inputs for grid coloring
- *
- * @example
- * ```javascript
- * const [shapeInputs, colorInputs] = mandart.api_get_inputs_from_picdef_string(jsonString);
- * console.log(shapeInputs.image_width); // Access specific properties
- * ```
- *
- * @remarks
- * - Provides default values if certain JSON fields are missing
- * - Extracts core parameters for Mandelbrot image generation
- * - Converts Swift-generated PictureDefinition JSON to WebAssembly-compatible inputs
  * @param {string} picdef_json
  * @returns {any}
  */

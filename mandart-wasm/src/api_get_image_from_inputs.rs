@@ -3,8 +3,6 @@
 use log::info;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{Hash, Hasher};
 use wasm_bindgen::prelude::*;
 
 use crate::api_types::{JsArtImageColorInputs, JsArtImageShapeInputs};
@@ -20,28 +18,46 @@ pub struct JsImageData {
     pub height: u32,
 }
 
-// Simple cache key for grid caching - uses a hash value instead of a complex struct
+// WHAT: Cache key preserving the exact representation of shape inputs.
+//
+// WHY: Deep magnification makes small coordinate changes significant.
+// WHY: Negative coordinates and rotation angles must retain their signs.
+// WHY: Hash collisions must not cause distinct shapes to share a grid.
+//
+// REQ: Preserve floating-point precision without rounding.
+// REQ: Include all shape input fields.
+// REQ: Exclude color inputs so recoloring can reuse existing grids.
+//
+// OBS: f64::to_bits() preserves the exact IEEE 754 binary representation.
+// OBS: HashMap checks key equality in addition to hash values.
 #[derive(PartialEq, Eq, Hash, Clone)]
-struct SimpleGridCacheKey(u64);
+struct SimpleGridCacheKey {
+    image_width: u32,
+    image_height: u32,
+    iterations_max: u64,
+    scale: u64,
+    x_center: u64,
+    y_center: u64,
+    theta: u64,
+    r_sq_limit: u64,
+    mand_power_real: i32,
+    d_f_iter_min: u64,
+}
 
 impl From<&JsArtImageShapeInputs> for SimpleGridCacheKey {
     fn from(inputs: &JsArtImageShapeInputs) -> Self {
-        let mut hasher = DefaultHasher::new();
-
-        inputs.image_width.hash(&mut hasher);
-        inputs.image_height.hash(&mut hasher);
-
-        // Round floating point values to avoid precision issues
-        (inputs.iterations_max.round() as u64).hash(&mut hasher);
-        ((inputs.scale * 10000.0).round() as u64).hash(&mut hasher);
-        ((inputs.x_center * 100000000.0).round() as i64).hash(&mut hasher);
-        ((inputs.y_center * 100000000.0).round() as i64).hash(&mut hasher);
-        ((inputs.theta * 10000.0).round() as u64).hash(&mut hasher);
-        ((inputs.r_sq_limit * 10000.0).round() as u64).hash(&mut hasher);
-        inputs.mand_power_real.hash(&mut hasher);
-        ((inputs.d_f_iter_min * 10000.0).round() as u64).hash(&mut hasher);
-
-        SimpleGridCacheKey(hasher.finish())
+        Self {
+            image_width: inputs.image_width,
+            image_height: inputs.image_height,
+            iterations_max: inputs.iterations_max.to_bits(),
+            scale: inputs.scale.to_bits(),
+            x_center: inputs.x_center.to_bits(),
+            y_center: inputs.y_center.to_bits(),
+            theta: inputs.theta.to_bits(),
+            r_sq_limit: inputs.r_sq_limit.to_bits(),
+            mand_power_real: inputs.mand_power_real,
+            d_f_iter_min: inputs.d_f_iter_min.to_bits(),
+        }
     }
 }
 
