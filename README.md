@@ -82,6 +82,14 @@ In VS Code User settings.json, you may need:
 "rust-analyzer.checkOnSave": true,
 ```
 
+After updating any versions:
+
+```bash
+cargo generate-lockfile
+```
+
+Typical update-build-test-etc:
+
 ```bash
 ./2_install_deps.sh
 ./3_build_and_test.sh

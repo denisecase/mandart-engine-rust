@@ -61,7 +61,7 @@ mandart-core = { path = "mandart-core" }
 # === Encoding ===
 
 # WHY: Encode and decode binary data as Base64 strings.
-base64 = "0.22.1"
+base64 = "0.23.1"
 
 # === Logging and Diagnostics ===
 

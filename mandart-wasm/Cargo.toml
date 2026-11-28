@@ -83,7 +83,7 @@ image = "0.25.5"
 # === Base64 Encoding and Decoding ===
 
 # OBS: Retained for reference; not currently enabled.
-# base64 = "0.22.1"
+# base64 = "0.23.1"
 
 [lib]
 
