@@ -1,4 +1,8 @@
 //! `src/image.rs` - Handles Image Generation and Coloring
+//! //!
+//! REQ: Follow the grid representation contract in ARCH.md.
+//! REQ: Use row-major indexing: grid[y][x].
+//! REQ: The returned grid should have dimensions [image_height][image_width].
 
 use crate::get_inputs_from_picdef_string::{ArtImageColorInputs, ArtImageShapeInputs};
 use log::info;

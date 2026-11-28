@@ -44,7 +44,7 @@ serde = { version = "1.0.218", features = ["derive"] }
 serde_json = "1.0.139"
 
 # WHY: Read TOML-based application configuration.
-toml = "0.8.20"
+toml = "1.2.3"
 
 # === Logging ===
 
@@ -54,9 +54,10 @@ log = "0.4.26"
 
 # === Image Processing ===
 
-# WHY: Create RGB images from colored iteration grids
-#      and support PNG image generation.
-image = "0.25.5"
+# WHY: MandArt generates PNG images and does not require
+#      additional image codecs.
+# WHY: Reduce transitive dependencies and build overhead.
+image = { version = "0.25.10", default-features = false, features = ["png"] }
 
 [lib]
 

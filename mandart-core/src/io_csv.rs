@@ -1,3 +1,9 @@
+//!
+//! REQ: Follow the grid representation contract in ARCH.md.
+//! REQ: Use row-major indexing: grid[y][x].
+//! REQ: CSV serialization and deserialization of iteration grids MUST preserve row-major order.
+//!
+
 use std::fs::File;
 use std::io::{self, BufRead, BufReader, Write};
 

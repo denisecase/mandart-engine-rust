@@ -1,4 +1,8 @@
 //! get_grid_from_shape_inputs.rs - Computes the Mandelbrot grid from shape inputs.
+//! //!
+//! REQ: Follow the grid representation contract in ARCH.md.
+//! REQ: Use row-major indexing: grid[y][x].
+//! REQ: The returned grid should have dimensions [image_height][image_width].
 
 use crate::get_inputs_from_picdef_string::ArtImageShapeInputs;
 

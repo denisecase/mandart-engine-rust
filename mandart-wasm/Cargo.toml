@@ -77,8 +77,10 @@ web-sys = { version = "0.3", features = ["console"] }
 
 # === Image Processing ===
 
-# WHY: Support RGB image processing and PNG generation.
-image = "0.25.5"
+# WHY: MandArt generates PNG images and does not require
+#      additional image codecs.
+# WHY: Reduce transitive dependencies and build overhead.
+image = { version = "0.25.10", default-features = false, features = ["png"] }
 
 # === Base64 Encoding and Decoding ===
 

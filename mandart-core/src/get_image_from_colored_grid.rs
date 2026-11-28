@@ -1,4 +1,8 @@
 //! `get_image_from_colored_grid.rs` - Converts a **colored grid** into an image information format
+//! //!
+//! REQ: Follow the grid representation contract in ARCH.md.
+//! REQ: Use row-major indexing: grid[y][x].
+//! REQ: The colored grid should have dimensions [image_height][image_width].
 
 use image::{ImageBuffer, Rgb, RgbImage};
 use log::info;
@@ -27,18 +31,18 @@ pub fn get_image_from_colored_grid(colored_grid: &[Vec<Vec<f64>>]) -> RgbImage {
         return ImageBuffer::new(1, 1);
     }
 
-    let width = colored_grid.len() as u32;
-    let height = colored_grid[0].len() as u32;
+    let height = colored_grid.len() as u32;
+    let width = colored_grid[0].len() as u32;
 
     info!("Creating RgbImage from {}x{} colored grid", width, height);
 
     let mut img = ImageBuffer::new(width, height);
 
-    for x in 0..width {
-        for y in 0..height {
+    for y in 0..height {
+        for x in 0..width {
             // Make sure we access the grid correctly based on the structure
             // from get_colored_grid()
-            let color = &colored_grid[x as usize][y as usize];
+            let color = &colored_grid[y as usize][x as usize];
 
             // Ensure values are properly scaled & clamped
             let r = (color[0]).clamp(0.0, 255.0) as u8; // Already in 0-255 range

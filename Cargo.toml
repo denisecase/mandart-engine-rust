@@ -84,8 +84,10 @@ csv = "1.3.1"
 
 # === Image Processing ===
 
-# WHY: Support RGB image processing and PNG generation.
-image = "0.25.5"
+# WHY: MandArt generates PNG images and does not require
+#      additional image codecs.
+# WHY: Reduce transitive dependencies and build overhead.
+image = { version = "0.25.10", default-features = false, features = ["png"] }
 
 # === Serialization and Configuration ===
 
@@ -96,7 +98,7 @@ serde = { version = "1.0.218", features = ["derive"] }
 serde_json = "1.0.139"
 
 # WHY: Read TOML-based application configuration.
-toml = "0.8.20"
+toml = "1.2.3"
 
 # WHY: Convert between Rust data structures and JavaScript values.
 serde-wasm-bindgen = { version = "0.6.5", optional = true }

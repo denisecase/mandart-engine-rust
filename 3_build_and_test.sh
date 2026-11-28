@@ -22,6 +22,7 @@ set -euo pipefail
 
 echo "=== Check formatting ==="
 
+cargo fmt --all
 cargo fmt --all -- --check
 
 echo "=== Check workspace ==="

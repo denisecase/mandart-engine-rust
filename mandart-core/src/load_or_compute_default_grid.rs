@@ -1,5 +1,11 @@
 // mandart-core/src/load_or_compute_default_grid.rs
-
+//!
+//! REQ: Follow the grid representation contract in ARCH.md.
+//! REQ: Use row-major indexing: grid[y][x].
+//! REQ: Returned iteration grids MUST have dimensions [image_height][image_width].
+//! REQ: Loaded and computed grids MUST use the same representation.
+//! REQ: Saved CSV grids MUST preserve row-major order.
+//!
 use crate::config_settings::load_config;
 use crate::get_grid_from_shape_inputs::get_grid_from_shape_inputs;
 use crate::get_inputs_from_picdef_string::get_shape_inputs_from_picdef_string;
