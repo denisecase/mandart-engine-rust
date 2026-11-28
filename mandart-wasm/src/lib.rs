@@ -1,7 +1,7 @@
 //! `mandart-wasm/lib.rs` - WebAssembly Interface for MandArt Engine
 
-use wasm_bindgen::prelude::*;
 use log::info;
+use wasm_bindgen::prelude::*;
 
 // Import all the API modules
 
@@ -18,19 +18,17 @@ pub use api_get_inputs_from_picdef_string::api_get_inputs_from_picdef_string;
 pub use api_load_or_compute_default_grid::api_load_or_compute_default_grid;
 pub use api_types::{JsArtImageColorInputs, JsArtImageShapeInputs};
 
-
 // WASM initialization function
 #[wasm_bindgen(start)]
 pub fn init() {
     // Set up panic hook for better error messages
     #[cfg(feature = "console_error_panic_hook")]
     console_error_panic_hook::set_once();
-    
+
     // Initialize logging if the feature is enabled
     #[cfg(feature = "console_log")]
-    console_log::init_with_level(log::Level::Info)
-        .expect("Failed to initialize logger");
-    
+    console_log::init_with_level(log::Level::Info).expect("Failed to initialize logger");
+
     info!("MandArt WASM module initialized");
 }
 
@@ -39,7 +37,7 @@ pub fn init() {
 pub fn api_get_version() -> String {
     let version = env!("CARGO_PKG_VERSION");
     let name = env!("CARGO_PKG_NAME");
-    
+
     format!("{} v{}", name, version)
 }
 

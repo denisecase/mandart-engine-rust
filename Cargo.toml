@@ -13,7 +13,7 @@ members = [
 resolver = "2"  # Ensure all dependencies are unified
 
 [dependencies]
-mandart-core = { path = "mandart-core" }  # ✅ Add this so tests can access `core`
+mandart-core = { path = "mandart-core" }  # Add this so tests can access `core`
 
 base64 = "0.22.1"
 console_error_panic_hook = { version = "0.1.7", optional = true }

@@ -6,8 +6,8 @@ use std::path::Path;
 pub fn save_image_to_png(image: &RgbImage, file_path: &str) -> io::Result<()> {
     image
         .save(&Path::new(file_path))
-        .map_err(|e| io::Error::new(io::ErrorKind::Other, format!("Failed to save PNG: {}", e)))?;
+        .map_err(|e| io::Error::other(format!("Failed to save PNG: {}", e)))?;
 
-    println!("✅ PNG saved to `{}`", file_path);
+    println!("PNG saved to `{}`", file_path);
     Ok(())
 }

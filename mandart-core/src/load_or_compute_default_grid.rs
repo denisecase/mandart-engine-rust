@@ -25,28 +25,42 @@ pub fn load_or_compute_default_grid() -> Result<Vec<Vec<f64>>, String> {
 
     // Try to load the precomputed iteration grid from CSV
     if let Ok(grid) = read_grid_from_csv(&csv_grid_path) {
-        info!("✅ Loaded precomputed iteration grid from CSV: {}", &csv_grid_path);
-        return Ok(grid); // ✅ Returning the precomputed 2D f64 grid
+        info!(
+            "Loaded precomputed iteration grid from CSV: {}",
+            csv_grid_path
+        );
+        return Ok(grid); // Returning the precomputed 2D f64 grid
     }
 
-    warn!("⚠️ Precomputed CSV grid not found. Computing from Default.mandart...");
+    warn!("WARNING Precomputed CSV grid not found. Computing from Default.mandart...");
 
-    // Read the default `Default.mandart` file (JSON format)
+    /*
+    Read the default `Default.mandart` file (JSON format)
+    */
     let picdef_json = get_picdef_from_mandart_file(&mandart_file_path)
         .map_err(|e| format!("Failed to read Default.mandart: {}", e))?;
 
-    // Extract shape inputs from PicDef JSON
+    /*
+    Extract shape inputs from PicDef JSON
+    */
     let shape_inputs = get_shape_inputs_from_picdef_string(&picdef_json)
         .map_err(|e| format!("Failed to extract shape inputs: {}", e))?;
 
-    // Compute the 2D iteration grid from shape inputs
+    /*
+    Compute the 2D iteration grid from shape inputs
+    */
     let computed_grid = get_grid_from_shape_inputs(&shape_inputs);
 
-    // Save computed iteration grid to CSV for future use
+    /*
+    Save computed iteration grid to CSV for future use
+    */
     if let Err(e) = save_grid_to_csv(&computed_grid, &csv_grid_path) {
-        warn!("⚠️ Failed to save computed iteration grid to CSV: {}", e);
+        warn!(
+            "WARNING Failed to save computed iteration grid to CSV: {}",
+            e
+        );
     }
 
-    info!("✅ Computed new Mandelbrot iteration grid.");
-    Ok(computed_grid) // ✅ Returning the correct 2D f64 grid
+    info!("Computed new Mandelbrot iteration grid.");
+    Ok(computed_grid) // Returning the correct 2D f64 grid
 }

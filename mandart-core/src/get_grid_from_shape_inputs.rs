@@ -6,12 +6,12 @@ use crate::get_inputs_from_picdef_string::ArtImageShapeInputs;
 /// - **Input**: &ArtImageShapeInputs
 /// - **Output**: Vec<Vec<f64>> (2D vector of iteration values)
 pub fn get_grid_from_shape_inputs(shape_inputs: &ArtImageShapeInputs) -> Vec<Vec<f64>> {
-    println!("🔢 Calculating Mandelbrot grid...");
+    println!("Calculating Mandelbrot grid...");
 
     let image_width = shape_inputs.image_width as usize;
     let image_height = shape_inputs.image_height as usize;
 
-    // ✅ Corrected: Grid is height × width
+    // Corrected: Grid is height × width
     let mut iter_grid = vec![vec![0.0; image_width]; image_height];
 
     let iterations_max = shape_inputs.iterations_max;
@@ -26,15 +26,13 @@ pub fn get_grid_from_shape_inputs(shape_inputs: &ArtImageShapeInputs) -> Vec<Vec
     //let theta_rust = -theta_r; // needle points up
     let theta_rust = -theta_r + std::f64::consts::FRAC_PI_2 + std::f64::consts::PI;
 
-
-
     let r_sq_limit = shape_inputs.r_sq_limit;
     let r_sq_max = (r_sq_limit.sqrt().powi(2) + 2.0).powi(2);
     let g_gml = (r_sq_max.ln().ln()) - (r_sq_limit.ln().ln());
     let g_gl = r_sq_limit.ln().ln();
 
-    for v in 0..image_height {
-        for u in 0..image_width {
+    for (v, row) in iter_grid[..image_height].iter_mut().enumerate() {
+        (0..image_width).for_each(|u| {
             let d_x = (u as f64 - (image_width / 2) as f64) / scale;
             let d_y = (v as f64 - (image_height / 2) as f64) / scale;
 
@@ -55,7 +53,7 @@ pub fn get_grid_from_shape_inputs(shape_inputs: &ArtImageShapeInputs) -> Vec<Vec
                 let test2 = (xx + 1.0).powi(2) + yy.powi(2);
 
                 if xx < test1 || test2 < 0.0625 {
-                    iter_grid[v][u] = iterations_max;
+                    row[u] = iterations_max;
                     iter = iterations_max;
                 } else {
                     for i in 1..=(iterations_max as usize) {
@@ -83,13 +81,13 @@ pub fn get_grid_from_shape_inputs(shape_inputs: &ArtImageShapeInputs) -> Vec<Vec
             }
 
             if iter < iterations_max {
-                let safe_r_sq = r_sq.max(1.00001); // ✅ Avoid log(0) error
+                let safe_r_sq = r_sq.max(1.00001); // Avoid log(0) error
                 let d_iter = -((safe_r_sq.ln().ln() - g_gl) / g_gml);
-                iter_grid[v][u] = iter + d_iter;
+                row[u] = iter + d_iter;
             } else {
-                iter_grid[v][u] = iter;
+                row[u] = iter;
             }
-        }
+        });
     }
 
     iter_grid
@@ -98,7 +96,8 @@ pub fn get_grid_from_shape_inputs(shape_inputs: &ArtImageShapeInputs) -> Vec<Vec
 /// **Computes complex power for Mandelbrot iterations.**
 fn complex_pow(base_x: f64, base_y: f64, power_real: i32) -> (f64, f64) {
     if power_real == 2 {
-        let x_temp = base_x * base_x - base_y * base_y;        let new_y = 2.0 * base_x * base_y;
+        let x_temp = base_x * base_x - base_y * base_y;
+        let new_y = 2.0 * base_x * base_y;
         (x_temp, new_y)
     } else if power_real == 3 {
         let x_squared = base_x * base_x;

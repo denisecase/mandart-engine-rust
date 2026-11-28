@@ -1,10 +1,10 @@
 //! `get_inputs_from_picdef.rs` - Extracts **shape, color, and power inputs** from PicDef JSON.
 
+use log::info;
 use serde::Deserialize;
 use serde_json::Value;
 use std::fs;
 use std::io::{self, Error, ErrorKind};
-use log::info;
 
 /// **Inputs required for calculating the Mandelbrot grid.**
 #[derive(Debug, Deserialize)]
@@ -18,7 +18,7 @@ pub struct ArtImageShapeInputs {
     pub theta: f64,
     pub d_f_iter_min: f64,
     pub r_sq_limit: f64,
-    pub mand_power_real: i32, 
+    pub mand_power_real: i32,
 }
 
 /// **Inputs required only for recoloring an already calculated grid.**
@@ -30,16 +30,16 @@ pub struct ArtImageColorInputs {
     pub spacing_color_near: f64,
     pub y_y_input: f64,
     pub mand_color: [f64; 3],  // a hue
-    pub colors: Vec<[f64; 3]>,  // sorted by hue.num
-    pub hues: Vec<[f64; 4]>,  // match type to swift use FLOATING POINT NUMBERS
+    pub colors: Vec<[f64; 3]>, // sorted by hue.num
+    pub hues: Vec<[f64; 4]>,   // match type to swift use FLOATING POINT NUMBERS
 }
 
 // note that the `ArtImageColorInputs` struct has a `colors` field that is not present in the JSON schema
 // this is because the `colors` field is used to store the hues in the order they are provided in the JSON
 // the `hues` field is used to store the hues in the order they are provided in the JSON, but sorted by hue.num
-// in swift, we do this 
+// in swift, we do this
 //         var colors: [[Double]] = appState.picdef.hues.map { [$0.r, $0.g, $0.b] }
-// in swift 
+// in swift
 // huesData = (try? JSONEncoder().encode(hues)) ?? Data()
 // mandColorData = (try? JSONEncoder().encode(mandColor)) ?? Data()
 
@@ -53,7 +53,6 @@ pub struct ArtImageColorInputs {
 //     }
 //   }
 
-
 //   var mandPowerReal: Int
 
 //   /// Default hues used for initialization
@@ -66,13 +65,16 @@ pub struct ArtImageColorInputs {
 //     Hue(num: 6, r: 0.0, g: 255.0, b: 255.0),
 //   ]
 
-
 /// **Extracts shape inputs from a PicDef JSON string (`picdef_string`).**
 pub fn get_shape_inputs_from_picdef_string(picdef_string: &str) -> io::Result<ArtImageShapeInputs> {
     info!("Extracting shape inputs from PicDef JSON...");
 
-    let parsed: Value = serde_json::from_str(picdef_string)
-        .map_err(|e| Error::new(ErrorKind::InvalidData, format!("Failed to parse PicDef JSON: {}", e)))?;
+    let parsed: Value = serde_json::from_str(picdef_string).map_err(|e| {
+        Error::new(
+            ErrorKind::InvalidData,
+            format!("Failed to parse PicDef JSON: {}", e),
+        )
+    })?;
 
     Ok(ArtImageShapeInputs {
         image_height: parsed["imageHeight"].as_u64().unwrap_or(500) as u32,
@@ -93,8 +95,12 @@ pub fn get_shape_inputs_from_picdef_string(picdef_string: &str) -> io::Result<Ar
 pub fn get_color_inputs_from_picdef_string(picdef_string: &str) -> io::Result<ArtImageColorInputs> {
     info!("Extracting color inputs from PicDef JSON...");
 
-    let parsed: Value = serde_json::from_str(picdef_string)
-        .map_err(|e| Error::new(ErrorKind::InvalidData, format!("Failed to parse PicDef JSON: {}", e)))?;
+    let parsed: Value = serde_json::from_str(picdef_string).map_err(|e| {
+        Error::new(
+            ErrorKind::InvalidData,
+            format!("Failed to parse PicDef JSON: {}", e),
+        )
+    })?;
 
     // Extract hues and ensure they are sorted by hue.num
     let mut hues = parsed["hues"]
@@ -103,7 +109,7 @@ pub fn get_color_inputs_from_picdef_string(picdef_string: &str) -> io::Result<Ar
         .iter()
         .filter_map(|hue| {
             Some([
-                hue["num"].as_f64()?,   // Use hue.num for sorting
+                hue["num"].as_f64()?, // Use hue.num for sorting
                 hue["r"].as_f64()?,
                 hue["g"].as_f64()?,
                 hue["b"].as_f64()?,
@@ -113,9 +119,12 @@ pub fn get_color_inputs_from_picdef_string(picdef_string: &str) -> io::Result<Ar
 
     // Sort hues by `hue.num`
     hues.sort_by(|a, b| a[0].partial_cmp(&b[0]).unwrap_or(std::cmp::Ordering::Equal));
-    
+
     // Convert hues to colors (extract r, g, b components) - equivalent to Swift's map operation
-    let colors = hues.iter().map(|hue| [hue[1], hue[2], hue[3]]).collect::<Vec<[f64; 3]>>();
+    let colors = hues
+        .iter()
+        .map(|hue| [hue[1], hue[2], hue[3]])
+        .collect::<Vec<[f64; 3]>>();
 
     Ok(ArtImageColorInputs {
         n_blocks: parsed["nBlocks"].as_u64().unwrap_or(10) as u32,
@@ -134,8 +143,12 @@ pub fn get_color_inputs_from_picdef_string(picdef_string: &str) -> io::Result<Ar
 }
 /// **Reads a `.mandart` file and extracts the PicDef JSON string.**
 pub fn read_picdef_from_mandart_file(file_path: &str) -> io::Result<String> {
-    fs::read_to_string(file_path)
-        .map_err(|e| Error::new(ErrorKind::NotFound, format!("Failed to read .mandart file: {}", e)))
+    fs::read_to_string(file_path).map_err(|e| {
+        Error::new(
+            ErrorKind::NotFound,
+            format!("Failed to read .mandart file: {}", e),
+        )
+    })
 }
 
 /// **Reads a `.mandart` file and extracts shape inputs from its PicDef JSON string.**

@@ -18,8 +18,8 @@ mod tests {
             "mandPowerReal": 2
         }"#;
 
-        let shape_inputs = get_shape_inputs_from_picdef_string(test_json)
-            .expect("Failed to parse shape inputs");
+        let shape_inputs =
+            get_shape_inputs_from_picdef_string(test_json).expect("Failed to parse shape inputs");
 
         assert_eq!(shape_inputs.image_width, 800);
         assert_eq!(shape_inputs.iterations_max, 1000.0);

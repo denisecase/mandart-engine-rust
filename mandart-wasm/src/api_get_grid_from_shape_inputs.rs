@@ -1,6 +1,6 @@
-use wasm_bindgen::prelude::*;
-use serde::{Serialize, Deserialize};
 use log::info;
+use serde::{Deserialize, Serialize};
+use wasm_bindgen::prelude::*;
 
 // Import the actual core implementation
 use mandart_core::get_grid_from_shape_inputs::get_grid_from_shape_inputs;
@@ -27,7 +27,7 @@ fn default_d_f_iter_min() -> f64 {
 }
 
 /// **WASM API: Compute a Mandelbrot grid from shape inputs**
-/// 
+///
 /// Takes shape inputs from JavaScript and returns a 2D grid of iteration values.
 ///
 /// # Arguments
@@ -38,13 +38,18 @@ fn default_d_f_iter_min() -> f64 {
 #[wasm_bindgen]
 pub fn api_get_grid_from_shape_inputs(js_inputs: JsValue) -> Result<JsValue, JsValue> {
     info!("WASM: Computing Mandelbrot grid from shape inputs");
-    
+
     // Parse the JS inputs
     let js_shape_inputs: JsArtImageShapeInputs = match serde_wasm_bindgen::from_value(js_inputs) {
         Ok(inputs) => inputs,
-        Err(err) => return Err(JsValue::from_str(&format!("Failed to parse shape inputs: {}", err))),
+        Err(err) => {
+            return Err(JsValue::from_str(&format!(
+                "Failed to parse shape inputs: {}",
+                err
+            )))
+        }
     };
-    
+
     // Convert to internal ArtImageShapeInputs
     let shape_inputs = ArtImageShapeInputs {
         image_width: js_shape_inputs.image_width,
@@ -58,13 +63,16 @@ pub fn api_get_grid_from_shape_inputs(js_inputs: JsValue) -> Result<JsValue, JsV
         mand_power_real: js_shape_inputs.mand_power_real,
         d_f_iter_min: js_shape_inputs.d_f_iter_min,
     };
-    
+
     // Call the core function to compute the grid
     let iter_grid = get_grid_from_shape_inputs(&shape_inputs);
-    
+
     // Convert the grid to a JS value
     match serde_wasm_bindgen::to_value(&iter_grid) {
         Ok(js_grid) => Ok(js_grid),
-        Err(err) => Err(JsValue::from_str(&format!("Failed to serialize grid: {}", err))),
+        Err(err) => Err(JsValue::from_str(&format!(
+            "Failed to serialize grid: {}",
+            err
+        ))),
     }
 }

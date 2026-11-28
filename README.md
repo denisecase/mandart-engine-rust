@@ -1,55 +1,370 @@
-# mandart-engine-rust
+# MandArt Engine (Rust)
 
-- [MandArt](https://github.com/denisecase/MandArt) - A SwiftUI App
-- [MandArt Web](https://github.com/denisecase/mandart-web) - a web app front end (under construction)
-- [MandArt Discoveries](https://github.com/denisecase/MandArt-Discoveries) - view discovered MandArt
+A Rust computational engine for generating and coloring mathematical
+fractal art, with native command-line and browser-based WebAssembly
+(WASM) interfaces.
 
-## Install Rustup
+## MandArt Ecosystem
 
-```zsh
+- [MandArt](https://github.com/denisecase/MandArt) - SwiftUI application
+  for discovering and creating MandArt.
+- [MandArt Web](https://github.com/denisecase/mandart-web) - Browser-based
+  application for creating and recoloring MandArt.
+- [MandArt Discoveries](https://github.com/denisecase/MandArt-Discoveries) -
+  Collection of discovered MandArt definitions and images.
+- [MandArt Engine Test Page](https://denisecase.github.io/mandart-engine-rust/) -
+  Browser-based demonstration of the Rust WASM engine.
+
+## Architecture
+
+The project is organized as a Cargo workspace with three crates.
+
+| Crate          | Responsibility                                                                  |
+| -------------- | ------------------------------------------------------------------------------- |
+| `mandart-core` | Mathematical calculations, color mapping, image generation, and data processing |
+| `mandart-cli`  | Native command-line application                                                 |
+| `mandart-wasm` | WebAssembly interface for browser-based applications                            |
+
+The computational engine separates mathematical grid calculations
+from color mapping, allowing applications to reuse a calculated
+grid when experimenting with colors.
+
+See [Architecture](ARCH.md) and [Rotation](ROTATION.md)
+for additional technical information.
+
+## Development Environment
+
+### Required Tools
+
+- [Rustup](https://rustup.rs/) - Rust toolchain manager
+- Rust stable toolchain
+- Cargo - Rust package and build manager
+- Bash - Script execution
+- wasm-pack - WebAssembly packaging
+
+### Recommended Tools
+
+- [Visual Studio Code](https://code.visualstudio.com/)
+- [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+- cargo-audit - Dependency security auditing
+- cargo-outdated - Dependency version inspection
+
+### Development
+
+Open the repository in VS Code.
+Use **Git Bash** on Windows or **Bash** on macOS/Linux.
+Use the same environment for all Rust commands.
+
+Install the VS Code **rust-analyzer** extension.
+
+### Use Scripts for Setup, Build, Test, and Release
+
+Run from the repository root.
+Change mode on the scripts to be executable.
+
+```bash
 chmod +x *.sh
-./1_remove_old_rust.sh
-./2_setup_rustup.sh
-./3_install_deps.sh
-./4_build_and_test.sh
-./5_run.sh
-./6_release_wasm.sh
 ```
 
-Install VS Code Extension: rust-analyzer
+Install and configure Rustup and development tools.
 
+```bash
+./1_setup_rustup.sh
+```
 
-## Modules
+Restart terminal to refresh PATH.
+In VS Code User settings.json, you may need:
 
-- mandart-cli 
-- mandart-core
-- mandart-wasm
+```jsonc
+// WHY: Check Rust projects using their configured compilation targets.
+//      Do not globally force WebAssembly compilation.
+//      MandArt verifies its WASM target in 3_build_and_test.sh.
+"rust-analyzer.checkOnSave": true,
+```
 
+```bash
+./2_install_deps.sh
+./3_build_and_test.sh
+./4_run.sh
+./5_release_wasm.sh
+```
 
-## Interop for Mandelbrot Grid Calculations  
+## Initial Environment Setup
 
-This document defines a cross-language interop structure for Swift, Rust, and JavaScript to compute and color Mandelbrot sets efficiently.  
+Install and configure Rustup and the required development tools.
 
-## Basic Number Types  
+```bash
+chmod +x *.sh
+./1_setup_rustup.sh
+```
 
-### Integer Types  
-- Swift: Int32  
-- Rust: i32  
-- JavaScript: number (64-bit float, but used as an integer)  
+Restart the terminal if necessary to refresh PATH.
 
-### Floating-Point Types  
-- Swift: Double (8 bytes, 64-bit)  
-- Rust: f64  
-- JavaScript: Float64Array  
+Verify the installation.
 
-## Calc Grid Input Structure  
-Your colors are stored as f64 values ([f64; 3]).
-Many PNG libraries expect u8 values ([u8; 3]), so we must scale the colors correctly.
+```bash
+rustup show
+rustc --version
+cargo --version
+rustfmt --version
+cargo clippy --version
+wasm-pack --version
+```
 
-## 
+### Exceptional Installation Recovery
 
-## Test Page 
+The following script is intended only for exceptional recovery
+from conflicting or damaged Rust installations.
 
-See <https://denisecase.github.io/mandart-engine-rust/> for the wasm test page.
+Review the script before running it.
 
-![test page](./index.png)
+```bash
+./0_remove_old_rust.sh
+```
+
+Do not remove an existing working Rust installation during
+routine development or toolchain updates.
+
+## Routine Development
+
+### Fetch Project Dependencies
+
+Fetch the dependencies specified in the Cargo workspace
+without modifying dependency declarations or the lockfile.
+
+```bash
+./2_install_deps.sh
+```
+
+### Build and Test
+
+Verify the complete Rust workspace.
+
+```bash
+./3_build_and_test.sh
+```
+
+This script performs:
+
+1. Rust formatting checks.
+2. Workspace compilation checks.
+3. Native workspace builds.
+4. Workspace tests.
+5. Clippy linting.
+6. WebAssembly target compilation checks.
+
+All verification steps must pass before preparing a release.
+
+### Run the Native Engine
+
+Run the MandArt command-line application.
+
+```bash
+./4_run.sh
+```
+
+The application reads MandArt definitions, calculates
+fractional iteration grids, applies color mapping, and
+generates CSV and PNG output files.
+
+Input and output directories are controlled by `config.toml`.
+
+## Updates
+
+### Update the Rust Toolchain
+
+Update the existing stable Rust installation.
+
+```bash
+rustup update stable
+```
+
+Verify the workspace after updating.
+
+```bash
+./3_build_and_test.sh
+```
+
+### Inspect Project Dependencies
+
+```bash
+cargo tree --workspace --locked
+cargo outdated --workspace
+cargo audit
+```
+
+### Update Project Dependencies
+
+Update dependency versions within the constraints declared
+in the Cargo manifests.
+
+```bash
+cargo update
+./3_build_and_test.sh
+```
+
+Review and commit intentional changes to `Cargo.lock`.
+Keep `Cargo.lock` under version control to support
+reproducible application builds.
+
+## Quality Checks
+
+Individual verification commands can also be run directly.
+
+### Formatting
+
+Check formatting without modifying source files.
+
+```bash
+cargo fmt --all -- --check
+```
+
+Apply standard Rust formatting when desired.
+
+```bash
+cargo fmt --all
+```
+
+### Compilation
+
+```bash
+cargo check --workspace --all-features --locked
+```
+
+### Linting
+
+```bash
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+```
+
+### Testing
+
+List discovered tests.
+
+```bash
+cargo test --workspace --all-features --locked -- --list
+```
+
+Run all workspace tests.
+
+```bash
+cargo test --workspace --all-features --locked
+```
+
+### WebAssembly Compilation
+
+```bash
+cargo check -p mandart-wasm --target wasm32-unknown-unknown --features wasm --locked
+```
+
+## Build WebAssembly Release Artifacts
+
+Build verified, browser-compatible WebAssembly artifacts
+and JavaScript bindings.
+
+```bash
+./5_release_wasm.sh
+```
+
+Generated artifacts are placed in `public/pkg/`.
+
+The release script verifies the workspace before packaging.
+
+The script does not automatically commit, tag, publish,
+or deploy the generated artifacts.
+
+## Development Scripts
+
+| Script                 | Responsibility                        | Frequency      |
+| ---------------------- | ------------------------------------- | -------------- |
+| `0_remove_old_rust.sh` | Exceptional installation recovery     | Rarely         |
+| `1_setup_rustup.sh`    | Configure the development environment | Initial setup  |
+| `2_install_deps.sh`    | Fetch locked project dependencies     | As needed      |
+| `3_build_and_test.sh`  | Verify the complete workspace         | Frequently     |
+| `4_run.sh`             | Run the native engine                 | As needed      |
+| `5_release_wasm.sh`    | Build verified WASM artifacts         | Before release |
+
+## Project Data
+
+| Directory      | Responsibility                                  |
+| -------------- | ----------------------------------------------- |
+| `input/`       | MandArt definitions and reference images        |
+| `input_small/` | Reduced input collection                        |
+| `input_swift/` | Swift reference calculations                    |
+| `output/`      | Generated CSV grids and images                  |
+| `public/pkg/`  | WebAssembly and JavaScript deployment artifacts |
+| `target/`      | Cargo compilation artifacts                     |
+| `tests/`       | Workspace root package integration tests        |
+
+Preserve reference inputs and calculations used for numerical
+verification.
+
+Generated calculation results and Cargo compilation artifacts
+are excluded from Git tracking.
+
+## Interoperability
+
+The engine supports interoperability between Swift, Rust,
+and JavaScript for mathematical grid calculations and
+color mapping.
+
+### Basic Number Types
+
+| Purpose                     | Swift      | Rust       | JavaScript     |
+| --------------------------- | ---------- | ---------- | -------------- |
+| Signed 32-bit integer       | `Int32`    | `i32`      | `number`       |
+| 64-bit floating-point value | `Double`   | `f64`      | `number`       |
+| 64-bit floating-point array | `[Double]` | `Vec<f64>` | `Float64Array` |
+
+JavaScript numbers use 64-bit floating-point representation,
+including when representing integer values.
+
+### Color Representation
+
+The engine represents RGB colors internally using
+64-bit floating-point components (`[f64; 3]`).
+
+Image encoders may require unsigned 8-bit RGB components
+(`[u8; 3]`).
+
+Color conversion must account for the expected component
+range, rounding, and valid output bounds.
+
+### Mathematical Grid
+
+The fractional iteration grid represents calculated
+mathematical values independently of their displayed colors.
+
+The intended rendering pipeline is:
+
+1. Load a MandArt definition.
+2. Extract shape inputs.
+3. Calculate the fractional iteration grid.
+4. Extract color inputs.
+5. Apply color mapping.
+6. Generate an image.
+
+Applications can reuse the fractional iteration grid when
+only color inputs change.
+
+## View Project Structure
+
+Use the optional project shape script to display a concise
+view of the local repository.
+
+```powershell
+.\shape.ps1
+```
+
+The project-specific `shape.config.psd1` file collapses large
+data and generated artifact directories without hiding
+their presence in the project structure.
+
+## WebAssembly Test Page
+
+The engine provides a browser-based demonstration for
+testing WebAssembly integration independently of MandArt Web.
+
+See <https://denisecase.github.io/mandart-engine-rust/>.
+
+![MandArt Engine WebAssembly test page](./index.png)

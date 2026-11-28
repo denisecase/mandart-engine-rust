@@ -9,7 +9,7 @@ use mandart_core::get_inputs_from_picdef_string::{
     get_color_inputs_from_picdef_string, get_shape_inputs_from_picdef_string,
 };
 use mandart_core::get_picdef_from_mandart_file::get_picdef_from_mandart_file;
-use mandart_core::io_csv::save_grid_to_csv; 
+use mandart_core::io_csv::save_grid_to_csv;
 use mandart_core::io_png::save_image_to_png;
 use mandart_core::io_utils::list_files_in_dir;
 use std::env;
@@ -46,11 +46,11 @@ pub fn process_mandart_files() {
         .get("output_folder")
         .map_or_else(|| "output".to_string(), Clone::clone);
 
-    info!("📂 Processing MandArt files from `{}`...", input_folder);
+    info!("Processing MandArt files from `{}`...", input_folder);
 
     let mut mandart_files = list_files_in_dir(&input_folder, ".mandart");
     if mandart_files.is_empty() {
-        warn!("⚠️ No `.mandart` files found in `{}`.", input_folder);
+        warn!("No `.mandart` files found in `{}`.", input_folder);
         return;
     }
 
@@ -59,7 +59,7 @@ pub fn process_mandart_files() {
 
     if let Err(e) = fs::create_dir_all(&output_folder) {
         error!(
-            "❌ Failed to create output directory `{}`: {}",
+            "ERROR Failed to create output directory `{}`: {}",
             output_folder, e
         );
         return;
@@ -80,7 +80,7 @@ fn process_single_mandart_file(file: &str, output_folder: &str) {
     let file_stem = match file_path.file_stem() {
         Some(f) => f.to_string_lossy().to_string(),
         None => {
-            warn!("⚠️ Skipping `{}` due to missing filename.", file);
+            warn!("Skipping `{}` due to missing filename.", file);
             return;
         }
     };
@@ -90,7 +90,7 @@ fn process_single_mandart_file(file: &str, output_folder: &str) {
         Ok(picdef) => picdef,
         Err(e) => {
             error!(
-                "❌ Failed to extract **PicDef JSON** from `{}`: {}",
+                "ERROR Failed to extract **PicDef JSON** from `{}`: {}",
                 file, e
             );
             return;
@@ -102,7 +102,7 @@ fn process_single_mandart_file(file: &str, output_folder: &str) {
         Ok(inputs) => inputs,
         Err(e) => {
             error!(
-                "❌ Failed to extract **shape inputs** from `{}`: {}",
+                "ERROR Failed to extract **shape inputs** from `{}`: {}",
                 file, e
             );
             return;
@@ -110,18 +110,18 @@ fn process_single_mandart_file(file: &str, output_folder: &str) {
     };
 
     // 3️⃣ Compute the **Mandelbrot iteration grid** from shape inputs
-    info!("🔢 Calculating Mandelbrot grid for `{}`...", file);
+    info!("Calculating Mandelbrot grid for `{}`...", file);
     let grid = get_grid_from_shape_inputs(&shape_inputs);
 
     // 4️⃣ Save **2D iteration grid** to CSV
     let csv_grid_output_path = format!("{}/{}.csv", output_folder, file_stem);
     if let Err(e) = save_grid_to_csv(&grid, &csv_grid_output_path) {
         error!(
-            "❌ Failed to save grid CSV `{}`: {}",
+            "ERROR Failed to save grid CSV `{}`: {}",
             csv_grid_output_path, e
         );
     } else {
-        info!("✅ Grid CSV saved: `{}`", csv_grid_output_path);
+        info!("Grid CSV saved: `{}`", csv_grid_output_path);
     }
 
     // 5️⃣ Extract **color inputs** from the PicDef JSON
@@ -129,22 +129,22 @@ fn process_single_mandart_file(file: &str, output_folder: &str) {
         Ok(inputs) => inputs,
         Err(e) => {
             error!(
-                "❌ Failed to extract **color inputs** from `{}`: {}",
+                "ERROR Failed to extract **color inputs** from `{}`: {}",
                 file, e
             );
             return;
         }
     };
 
-    info!("🎨 Applying color mapping for `{}`...", file);
+    info!("Applying color mapping for `{}`...", file);
     let colored_grid = get_colored_grid(&grid, &shape_inputs, &color_inputs);
-    info!("✅ Colored grid generated for `{}`.", file);
+    info!("Colored grid generated for `{}`.", file);
 
     let image = get_image_from_colored_grid(&colored_grid);
     let png_output_path = format!("{}/{}.png", output_folder, file_stem);
     if let Err(e) = save_image_to_png(&image, &png_output_path) {
-        error!("❌ Failed to save PNG `{}`: {}", png_output_path, e);
+        error!("ERROR Failed to save PNG `{}`: {}", png_output_path, e);
     } else {
-        info!("✅ PNG saved: `{}`", png_output_path);
+        info!("PNG saved: `{}`", png_output_path);
     }
 }

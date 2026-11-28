@@ -1,9 +1,9 @@
 //! `api_types.rs` - WASM-compatible types.
 
-use wasm_bindgen::prelude::*;
+use js_sys::{Array, Float64Array};
 use mandart_core::get_inputs_from_picdef_string::{ArtImageColorInputs, ArtImageShapeInputs};
 use serde::{Deserialize, Serialize};
-use js_sys::{Array, Float64Array};
+use wasm_bindgen::prelude::*;
 
 /// Represents shape inputs in a WASM-compatible structure
 #[wasm_bindgen]
@@ -23,6 +23,9 @@ pub struct JsArtImageShapeInputs {
 
 #[wasm_bindgen]
 impl JsArtImageShapeInputs {
+    // WHY: Preserve the public JavaScript constructor signature.
+    //      Each argument represents a distinct mathematical shape parameter.
+    #[allow(clippy::too_many_arguments)]
     #[wasm_bindgen(constructor)]
     pub fn new(
         image_width: u32,
@@ -68,7 +71,7 @@ impl JsArtImageShapeInputs {
             d_f_iter_min: self.d_f_iter_min,
         }
     }
-    
+
     /// Create JS structure from Rust structure
     pub fn from_rust(rust_inputs: &ArtImageShapeInputs) -> Self {
         JsArtImageShapeInputs {
@@ -105,6 +108,9 @@ pub struct JsArtImageColorInputs {
 
 #[wasm_bindgen]
 impl JsArtImageColorInputs {
+    // WHY: Preserve the public JavaScript constructor signature.
+    //      Each argument represents a distinct color configuration parameter.
+    #[allow(clippy::too_many_arguments)]
     #[wasm_bindgen(constructor)]
     pub fn new(
         n_blocks: u32,
@@ -119,49 +125,50 @@ impl JsArtImageColorInputs {
         // Convert JS Float64Array to Rust array
         let mut mand_color = [0.0, 0.0, 0.0];
         if mand_color_js.length() >= 3 {
-            for i in 0..3 {
-                mand_color[i] = mand_color_js.get_index(i as u32);
+            for (i, component) in mand_color.iter_mut().enumerate() {
+                *component = mand_color_js.get_index(i as u32);
             }
         }
-        
+
         // Convert JS Array of Arrays to Rust Vec<[f64; 3]>
         let mut colors = Vec::new();
         for i in 0..colors_js.length() {
             let color_array = js_sys::try_iter(&colors_js.get(i))
                 .map_err(|_| JsValue::from_str("Expected iterable for color"))?
                 .ok_or(JsValue::from_str("Failed to iterate over color"))?;
-                
+
             let mut color_values = Vec::new();
             for value in color_array {
-                let value = value.map_err(|_| JsValue::from_str("Failed to iterate color values"))?;
+                let value =
+                    value.map_err(|_| JsValue::from_str("Failed to iterate color values"))?;
                 let num = js_sys::Number::from(value).value_of();
                 color_values.push(num);
             }
-            
+
             if color_values.len() >= 3 {
                 colors.push([color_values[0], color_values[1], color_values[2]]);
             }
         }
-        
+
         // Convert JS Array of Arrays to Rust Vec<[f64; 4]>
         let mut hues = Vec::new();
         for i in 0..hues_js.length() {
             let hue_array = js_sys::try_iter(&hues_js.get(i))
                 .map_err(|_| JsValue::from_str("Expected iterable for hue"))?
                 .ok_or(JsValue::from_str("Failed to iterate over hue"))?;
-                
+
             let mut hue_values = Vec::new();
             for value in hue_array {
                 let value = value.map_err(|_| JsValue::from_str("Failed to iterate hue values"))?;
                 let num = js_sys::Number::from(value).value_of();
                 hue_values.push(num);
             }
-            
+
             if hue_values.len() >= 4 {
                 hues.push([hue_values[0], hue_values[1], hue_values[2], hue_values[3]]);
             }
         }
-        
+
         Ok(JsArtImageColorInputs {
             n_blocks,
             n_colors,
@@ -173,7 +180,7 @@ impl JsArtImageColorInputs {
             hues,
         })
     }
-    
+
     /// Get mand_color as Float64Array
     #[wasm_bindgen(getter)]
     pub fn mand_color(&self) -> Float64Array {
@@ -181,13 +188,13 @@ impl JsArtImageColorInputs {
         array.copy_from(&self.mand_color);
         array
     }
-    
+
     /// Set mand_color from Float64Array
     #[wasm_bindgen(setter)]
     pub fn set_mand_color(&mut self, value: Float64Array) {
-        for i in 0..3 {
+        for (i, component) in self.mand_color.iter_mut().enumerate() {
             if i < value.length() as usize {
-                self.mand_color[i] = value.get_index(i as u32);
+                *component = value.get_index(i as u32);
             }
         }
     }
@@ -208,7 +215,7 @@ impl JsArtImageColorInputs {
             hues: self.hues.clone(),
         }
     }
-    
+
     /// Create JS structure from Rust structure
     pub fn from_rust(rust_inputs: &ArtImageColorInputs) -> Self {
         JsArtImageColorInputs {

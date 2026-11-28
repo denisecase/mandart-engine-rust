@@ -95,7 +95,7 @@ pub fn save_grid_to_csv(grid: &[Vec<f64>], file_path: &str) -> io::Result<()> {
         writeln!(file, "{}", line)?;
     }
 
-    println!("✅ 2D Grid saved to `{}`", file_path);
+    println!("2D Grid saved to `{}`", file_path);
     Ok(())
 }
 
@@ -112,6 +112,6 @@ pub fn save_colored_grid_to_csv(grid: &[Vec<[f64; 3]>], file_path: &str) -> io::
         writeln!(file, "{}", line)?;
     }
 
-    println!("✅ 3D Colored Grid saved to `{}`", file_path);
+    println!("3D Colored Grid saved to `{}`", file_path);
     Ok(())
 }

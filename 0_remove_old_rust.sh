@@ -15,20 +15,20 @@ FOUND_RUST=false
 # Check for Rust installations
 for loc in "${RUST_LOCATIONS[@]}"; do
     if [ -x "$loc" ]; then
-        echo "⚠️ Rust found at: $loc"
+        echo "Rust found at: $loc"
         FOUND_RUST=true
     fi
 done
 
 # Check if Rust is installed via Homebrew
 if brew list rust &>/dev/null; then
-    echo "⚠️ Rust found via Homebrew!"
+    echo "Rust found via Homebrew!"
     FOUND_RUST=true
 fi
 
 # If Rust is not found, exit safely
 if [ "$FOUND_RUST" = false ]; then
-    echo "✅ No existing Rust installation found. Safe to proceed!"
+    echo "No existing Rust installation found. Safe to proceed!"
     exit 0
 fi
 
@@ -46,9 +46,9 @@ sudo rm -f /opt/homebrew/bin/rustc /opt/homebrew/bin/cargo
 
 # Verify Rust is gone
 if command -v rustc &>/dev/null; then
-    echo "❌ Rust removal failed. Please remove manually."
+    echo "ERROR Rust removal failed. Please remove manually."
     exit 1
 else
-    echo "✅ Rust successfully removed! Ready for Rustup installation."
+    echo "Rust successfully removed! Ready for Rustup installation."
     exit 0
 fi

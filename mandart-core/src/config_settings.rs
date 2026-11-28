@@ -1,9 +1,8 @@
+use log;
 /// Loads configuration settings from a `config.toml` file.
 use std::collections::HashMap;
 use std::fs;
 use toml::Value;
-use log;
-
 
 /// Loads configuration settings from a given file, or defaults to `config.toml` if None is provided.
 pub fn load_config(config_path: Option<&str>) -> HashMap<String, String> {
@@ -13,11 +12,8 @@ pub fn load_config(config_path: Option<&str>) -> HashMap<String, String> {
     let config_str = match fs::read_to_string(config_file) {
         Ok(contents) => contents,
         Err(_) => {
-            log::warn!(
-                "⚠️ Warning: Could not read `{}`, using defaults.",
-                config_file
-            );
-            
+            log::warn!("Warning: Could not read `{}`, using defaults.", config_file);
+
             String::new()
         }
     };
@@ -26,10 +22,10 @@ pub fn load_config(config_path: Option<&str>) -> HashMap<String, String> {
         Ok(value) => value,
         Err(_) => {
             log::warn!(
-                "⚠️ Warning: Failed to parse `{}`, using defaults.",
+                "Warning: Failed to parse `{}`, using defaults.",
                 config_file
             );
-            
+
             Value::Table(Default::default())
         }
     };
