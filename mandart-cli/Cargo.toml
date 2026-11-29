@@ -44,7 +44,9 @@ authors = ["Bruce H. Johnson", "Denise M. Case"]
 
 # WHY: Reuse mathematical calculations, grid coloring,
 #      CSV handling, and image generation from the core library.
-mandart-core = { path = "../mandart-core" }
+# WHY: Use the local crate during workspace development
+#      and the registry crate when distributed through crates.io.
+mandart-core = { path = "../mandart-core", version = "0.2.0" }
 
 # === Logging ===
 

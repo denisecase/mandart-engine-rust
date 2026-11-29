@@ -63,7 +63,7 @@ jobs:
   # ============================================================
 
   pre-release:
-    uses: ./.github/workflows/pre-release-rust.yml
+    uses: $/.github/workflows/pre-release-rust.yml
     # WHY: Reuse the same verification process used before release.
 
   # ============================================================
@@ -88,7 +88,7 @@ jobs:
         # WHY: Access license, citation, and package metadata.
 
       - name: A2) Configure Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: "24"
           package-manager-cache: false
@@ -336,7 +336,7 @@ jobs:
       # ========================================================
 
       - name: A1) Configure Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: "24"
           registry-url: "https://registry.npmjs.org/"

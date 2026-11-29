@@ -31,6 +31,8 @@
 name = "mandart-engine-rust"
 version = "0.2.0"
 license = "Apache-2.0"
+# WHY: This package is not independently distributed through crates.io.
+publish = false
 
 # WHY: Use the Rust 2024 language edition.
 edition = "2024"
@@ -60,7 +62,7 @@ resolver = "3"
 # === Internal Dependencies ===
 
 # WHY: Allow root integration tests to access the core library.
-mandart-core = { path = "mandart-core" }
+mandart-core = { path = "mandart-core", version = "0.2.0" }
 
 # === Encoding ===
 

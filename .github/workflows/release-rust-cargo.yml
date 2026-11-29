@@ -61,7 +61,7 @@ jobs:
   # ============================================================
 
   pre-release:
-    uses: ./.github/workflows/pre-release-rust.yml
+    uses: $/.github/workflows/pre-release-rust.yml
     # WHY: Never publish crates that have failed verification.
 
   # ============================================================

@@ -85,10 +85,10 @@ Follow these steps when creating a new release.
 
 1. Update `CITATION.cff`: version and date releases.
 2. Update `CHANGELOG.md`: move from unreleased, add entry, update links
-3. Update version in `Cargo.toml`.
-4. Update version in `mandart-cli/Cargo.toml`.
-5. Update version in `mandart-core/Cargo.toml`.
-6. Update version in `mandart-wasm/Cargo.toml`.
+3. Update version in `mandart-core/Cargo.toml`.
+4. Update version and core version in `mandart-cli/Cargo.toml`.
+5. Update version and core version in `mandart-wasm/Cargo.toml`.
+6. Update version and core version in `Cargo.toml`.
 
 ### Task 2. Validate
 
@@ -118,6 +118,7 @@ uvx zizmor@latest .github/ --fix=all
 npx markdownlint-cli2 --fix
 
 cargo generate-lockfile
+cargo fmt --all
 ./2_install_deps.sh
 
 cargo fmt --all

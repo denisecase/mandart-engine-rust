@@ -47,8 +47,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: pre-release-rust-${{ github.ref }}
-  cancel-in-progress: true
+  group: pre-release-rust-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+  # WHY: Separate verification runs initiated by different
+  #      publication workflows.
+  # WHY: Cancel superseded branch verification runs, but
+  #      never cancel an in-progress tagged release.
 
 jobs:
   verify:

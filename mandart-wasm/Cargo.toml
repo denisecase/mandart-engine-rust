@@ -27,6 +27,8 @@
 name = "mandart-wasm"
 version = "0.2.0"
 license = "Apache-2.0"
+# WHY: This package is not independently distributed through crates.io.
+publish = false
 
 # WHY: Use the Rust 2024 language edition.
 edition = "2024"
@@ -41,14 +43,16 @@ authors = ["Bruce H. Johnson", "Denise M. Case"]
 
 # === Internal Dependencies ===
 
-# WHY: Share mathematical calculations and image generation
-#      with the native computational engine.
-mandart-core = { path = "../mandart-core" }
+# WHY: Reuse mathematical calculations, grid coloring,
+#      CSV handling, and image generation from the core library.
+# WHY: Use the local crate during workspace development
+#      and the registry crate when distributed through crates.io.
+mandart-core = { path = "../mandart-core", version = "0.2.0" }
 
 # === Logging ===
 
 # WHY: Provide a common logging interface.
-log = "0.4"
+log = "0.4.26"
 
 # WHY: Forward Rust log messages to the browser console.
 console_log = { version = "1.0", optional = true }
