@@ -121,6 +121,176 @@ are not independently published to crates.io.
 
 The standard `release-on-tag.yml` workflow handles GitHub Releases.
 
+## Initial Registry Publication (One-Time Setup)
+
+Complete this procedure before relying on automated
+registry publication through Trusted Publishing (OIDC).
+
+### Task 1. Configure GitHub environments
+
+No publication secrets are required for Trusted Publishing.
+Open repository **Settings / Environments**.
+Create two environments:
+
+- `crates-io`
+- `npm`
+
+### Task 2. Configure crates.io authentication
+
+Create an account at <https://crates.io/>.
+Verify package name availability.
+Run in **Git Bash**:
+
+```bash
+cargo search mandart-core --limit 10
+cargo search mandart-cli --limit 10
+```
+
+Create an API token at <https://crates.io/settings/tokens>.
+
+| Setting            | Value                     |
+| ------------------ | ------------------------- |
+| Name               | `mandart-initial-publish` |
+| Scope              | `publish-new`             |
+| Crate restrictions | None                      |
+
+Never commit or share the API token.
+Copy to clipboard on creation.
+Then in VS Code Git Bash terminal, run this and paste it:
+
+```bash
+cargo login
+```
+
+### Task 3. Publish the core library
+
+Complete release preparation, computational verification,
+and dependency license review before publishing.
+
+```bash
+cargo package --locked --list -p mandart-core
+cargo publish --locked -p mandart-core --dry-run
+cargo publish --locked -p mandart-core
+cargo info mandart-core@0.2.0
+```
+
+### Task 4. Publish the native CLI
+
+We had to publish the core library before we can publish the dependent CLI.
+
+```bash
+cargo package --locked --list -p mandart-cli
+cargo publish --locked -p mandart-cli --dry-run
+cargo publish --locked -p mandart-cli
+cargo info mandart-cli@0.2.0
+```
+
+### Task 5. Configure crates.io Trusted Publishing
+
+Configure a Trusted Publisher for each crate:
+
+- <https://crates.io/crates/mandart-core/settings>
+- <https://crates.io/crates/mandart-cli/settings>
+
+| Setting           | Value                    |
+| ----------------- | ------------------------ |
+| Repository owner  | `denisecase`             |
+| Repository name   | `mandart-engine-rust`    |
+| Workflow filename | `release-rust-cargo.yml` |
+| Environment name  | `crates-io`              |
+
+After configuring both crates, revoke the initial API token
+at <https://crates.io/settings/tokens>.
+
+```bash
+cargo logout
+```
+
+### Task 6. Configure npm authentication
+
+Create an account at <https://www.npmjs.com/>.
+
+Enable two-factor authentication and securely save recovery codes.
+
+Run in **PowerShell**:
+
+```pwsh
+npm login --auth-type=web
+npm whoami
+npm view @denisecase/mandart-wasm
+```
+
+OBS: An HTTP 404 is expected if the package does not yet exist.
+
+### Task 7. Publish the WebAssembly package
+
+Run in **Git Bash**:
+
+```bash
+./6_package_npm.sh
+
+npm publish ./dist-npm/denisecase-mandart-wasm-0.2.0.tgz \
+    --access public --ignore-scripts --dry-run
+
+npm publish ./dist-npm/denisecase-mandart-wasm-0.2.0.tgz \
+    --access public --ignore-scripts
+
+npm view @denisecase/mandart-wasm@0.2.0 --prefer-online
+```
+
+Complete interactive authentication when requested.
+
+### Task 8. Configure npm Trusted Publishing
+
+Open the package settings at:
+
+<https://www.npmjs.com/package/@denisecase/mandart-wasm/access>
+
+Configure a GitHub Actions Trusted Publisher.
+
+| Setting              | Value                  |
+| -------------------- | ---------------------- |
+| Organization or user | `denisecase`           |
+| Repository           | `mandart-engine-rust`  |
+| Workflow filename    | `release-rust-npm.yml` |
+| Environment name     | `npm`                  |
+| Allowed operation    | `npm publish`          |
+
+### Task 9. Create the initial GitHub Release
+
+The initial registry versions were published manually.
+
+Prevent duplicate publication attempts by temporarily disabling
+the following workflows in GitHub Actions:
+
+- `release-rust-cargo.yml`
+- `release-rust-npm.yml`
+
+Keep `release-on-tag.yml` enabled.
+
+```bash
+git status --short
+git tag v0.2.0 -m "0.2.0"
+git push origin v0.2.0
+```
+
+Verify the GitHub Release.
+Re-enable both registry publication workflows.
+
+Subsequent releases use the standard Release Procedure
+with automated OIDC publication.
+
+### Task 10. Verify registry distributions
+
+- <https://crates.io/crates/mandart-core>
+- <https://crates.io/crates/mandart-cli>
+- <https://docs.rs/mandart-core>
+- <https://www.npmjs.com/package/@denisecase/mandart-wasm>
+- <https://github.com/denisecase/mandart-engine-rust/releases>
+
+Never reuse published package versions.
+Verify automated Trusted Publishing during the next release.
+
 ## Release Procedure
 
 Follow these steps when creating a new release.
