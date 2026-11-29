@@ -28,10 +28,29 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Reference image validation for dimensions, RGBA component counts,
   row-major representation, and opacity.
 - Reproducible native RGBA reference results for subsequent WASM comparison.
+- Apache License 2.0 for software source code and distributions.
+- Copyright and attribution notices preserving the original MandArt heritage.
+- Machine-readable software citation metadata using CITATION.cff.
+- Package-specific README files for mandart-core, mandart-cli, and mandart-wasm.
+- Cargo package metadata supporting independent crate distribution.
+- Explicit Cargo package inclusion rules.
+- Registry-compatible internal dependency version declarations.
+- Reusable pre-release workflow with native reference artifact generation.
+- Dedicated crates.io and Rust-to-WASM npm publication workflows.
+- OIDC Trusted Publishing configuration in publication workflows.
+- npm distribution packaging with explicit content and version verification.
+- SHA-256 verification of npm publication artifacts.
 
 ### Changed
 
 - Simplified palette index wrapping using modulo arithmetic.
+- Renamed the native CLI executable from main to mandart-cli.
+- Distinguished software licensing from copyright retained
+  for original MandArt artwork and artistic picture definitions.
+- Expanded repository documentation for Rust, native CLI,
+  JavaScript, and WebAssembly consumers.
+- Separated GitHub Release publication from registry publication.
+- Restricted elevated workflow permissions to registry publication jobs.
 
 ### Fixed
 
@@ -39,6 +58,8 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Preserved interior colors and image dimensions when native coloring
   encounters an invalid palette.
 - Rejected empty and inconsistent palettes at the WASM image generation boundary.
+- Corrected nested shell script invocation for cross-platform compatibility.
+- Excluded unintended generated images from published Cargo packages.
 
 ---
 
@@ -74,8 +95,26 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   - **MAJOR** - breaking changes
   - **MINOR** - backward-compatible additions
   - **PATCH** - fixes, documentation, tooling
-- Versions are driven by git tags.
-- Tag `vX.Y.Z` to release.
+- Package versions are declared in Cargo manifests.
+- Git tags identify the corresponding source releases.
+- Tag `vX.Y.Z` to initiate registry publication.
+- GitHub Releases are created for major and minor releases (`vX.Y.0`).
+- Published registry versions MUST NOT be overwritten or reused.
+
+## Distribution
+
+The MandArt Rust workspace provides three package distributions.
+
+| Package                    | Registry  | Publication Workflow     |
+| -------------------------- | --------- | ------------------------ |
+| `mandart-core`             | crates.io | `release-rust-cargo.yml` |
+| `mandart-cli`              | crates.io | `release-rust-cargo.yml` |
+| `@denisecase/mandart-wasm` | npm       | `release-rust-npm.yml`   |
+
+The workspace root package and the Rust WebAssembly wrapper
+are not independently published to crates.io.
+
+The standard `release-on-tag.yml` workflow handles GitHub Releases.
 
 ## Release Procedure
 
@@ -90,7 +129,24 @@ Follow these steps when creating a new release.
 5. Update version and core version in `mandart-wasm/Cargo.toml`.
 6. Update version and core version in `Cargo.toml`.
 
-### Task 2. Validate
+Synchronize licensing, attribution, and citation files
+for the independently distributed Cargo crates.
+
+Then validate citation metadata.
+
+Run in **Git Bash**:
+
+```bash
+for crate in mandart-core mandart-cli; do
+    cp LICENSE "$crate/"
+    cp NOTICE "$crate/"
+    cp CITATION.cff "$crate/"
+done
+
+uvx cffconvert --validate
+```
+
+### Task 2. Configure and update development tools
 
 Install or update Node.js as needed.
 Run in **PowerShell**:
@@ -116,26 +172,39 @@ where.exe node
 uvx gha-tools autoupdate --pin=all --write .github/workflows
 uvx zizmor@latest .github/ --fix=all
 npx markdownlint-cli2 --fix
+```
 
+### Task 3. Validate the computational engine
+
+Run in **Git Bash**:
+
+```bash
 cargo generate-lockfile
 cargo fmt --all
+
 ./2_install_deps.sh
-./3_build_and_test.sh
-./4_run.sh
 ./5_release_wasm.sh
+./4_run.sh
 
+# Generate native reference images
+cargo clippy --locked --example generate_reference_images -- -D warnings
 cargo run --locked --release --example generate_reference_images
-
-cargo package --locked --list -p mandart-core
-cargo package --locked -p mandart-core
-
-for crate in mandart-core mandart-cli; do
-    cp LICENSE "$crate/"
-    cp NOTICE "$crate/"
-    cp CITATION.cff "$crate/"
-done
-
 ```
+
+### Task 4. Inspect package contents
+
+Inspect Cargo distributions before committing release changes.
+
+```bash
+cargo package --locked --list -p mandart-core --allow-dirty
+cargo package --locked --list -p mandart-cli --allow-dirty
+
+cat public/pkg/package.json
+```
+
+Verify that version and license match the intended release.
+Review third-party dependency licenses and satisfy applicable
+distribution and attribution requirements before publication.
 
 ### Task 3. Commit, push, tag
 
@@ -145,12 +214,62 @@ git commit -m "Prepare X.Y.Z"
 git push -u origin main
 ```
 
-Verify actions run on GitHub. After success:
+Verify actions run on GitHub.
+Verify the committed core package:
+
+```bash
+cargo package --locked -p mandart-core
+cargo publish --locked -p mandart-core --dry-run
+```
+
+Verify the committed CLI package when its required core
+dependency version is available from crates.io:
+
+```bash
+cargo package --locked -p mandart-cli
+cargo publish --locked -p mandart-cli --dry-run
+```
+
+### Task 6. Verify registry publication readiness
+
+For established packages, verify that Trusted Publishing
+is configured for each registry.
+
+| Registry  | Workflow                 | GitHub Environment |
+| --------- | ------------------------ | ------------------ |
+| crates.io | `release-rust-cargo.yml` | `crates-io`        |
+| npm       | `release-rust-npm.yml`   | `npm`              |
+
+Configure Trusted Publishing independently for each
+published Cargo crate and the npm package.
+
+Verify actual Cargo package contents and the prepared
+npm package tarball.
+
+Verify package installation and documented usage examples.
+
+Verify the intended package version has not already
+been published.
+
+For initial registry publication, complete the one-time
+registry registration and publication procedure before relying
+on automated OIDC publication.
+
+### Task 7. Tag and publish
+
+After successful verification and registry readiness:
 
 ```shell
 git tag vX.Y.Z -m "X.Y.Z"
 git push origin vX.Y.Z
 ```
+
+Verify publication workflows on GitHub.
+Verify published packages at:
+
+- <https://crates.io/>
+- <https://www.npmjs.com/>
+- <https://github.com/denisecase/mandart-engine-rust/releases>
 
 ## Only As Needed (delete a tag)
 
