@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "description": "Deterministic fixtures for native Rust and WebAssembly numerical agreement.",
+  "base_picture_definition": {
+    "imageWidth": 31,
+    "imageHeight": 19,
+    "iterationsMax": 100,
+    "scale": 2.5,
+    "xCenter": -0.5,
+    "yCenter": 0.25,
+    "theta": 0.0,
+    "rSqLimit": 4.0,
+    "mandPowerReal": 2,
+    "dFIterMin": 0.1,
+    "nBlocks": 10,
+    "spacingColorFar": 1.0,
+    "spacingColorNear": 1.0,
+    "yY": 0.25,
+    "mandColor": {
+      "r": 10,
+      "g": 20,
+      "b": 30
+    },
+    "hues": [
+      {
+        "num": 1,
+        "r": 255,
+        "g": 0,
+        "b": 0
+      },
+      {
+        "num": 2,
+        "r": 0,
+        "g": 255,
+        "b": 0
+      },
+      {
+        "num": 3,
+        "r": 0,
+        "g": 0,
+        "b": 255
+      }
+    ]
+  },
+  "fixtures": [
+    {
+      "id": "landscape",
+      "description": "Non-square landscape image.",
+      "overrides": {}
+    },
+    {
+      "id": "portrait",
+      "description": "Non-square portrait image.",
+      "overrides": {
+        "imageWidth": 19,
+        "imageHeight": 31
+      }
+    },
+    {
+      "id": "positive-rotation",
+      "description": "Preserve positive rotation.",
+      "overrides": {
+        "theta": 45.0
+      }
+    },
+    {
+      "id": "negative-rotation",
+      "description": "Preserve negative rotation.",
+      "overrides": {
+        "theta": -45.0
+      }
+    },
+    {
+      "id": "deep-zoom",
+      "description": "Preserve deep-zoom coordinate precision.",
+      "overrides": {
+        "iterationsMax": 1000,
+        "scale": 1000000000.0,
+        "xCenter": -0.743643887037151,
+        "yCenter": 0.131825904205330
+      }
+    },
+    {
+      "id": "deep-zoom-coordinate-change",
+      "description": "Preserve a small coordinate change at deep magnification.",
+      "overrides": {
+        "iterationsMax": 1000,
+        "scale": 1000000000.0,
+        "xCenter": -0.743643886037151,
+        "yCenter": 0.131825904205330
+      }
+    },
+    {
+      "id": "single-color-palette",
+      "description": "Render using the minimum nonempty exterior palette.",
+      "overrides": {
+        "hues": [
+          {
+            "num": 1,
+            "r": 100,
+            "g": 120,
+            "b": 140
+          }
+        ]
+      }
+    },
+    {
+      "id": "multicolor-palette",
+      "description": "Preserve an ordered multicolor palette.",
+      "overrides": {
+        "hues": [
+          {
+            "num": 1,
+            "r": 255,
+            "g": 255,
+            "b": 0
+          },
+          {
+            "num": 2,
+            "r": 0,
+            "g": 255,
+            "b": 255
+          },
+          {
+            "num": 3,
+            "r": 255,
+            "g": 0,
+            "b": 255
+          },
+          {
+            "num": 4,
+            "r": 255,
+            "g": 255,
+            "b": 255
+          }
+        ]
+      }
+    },
+    {
+      "id": "unordered-hues",
+      "description": "Preserve explicit hue numbering independently of array order.",
+      "overrides": {
+        "hues": [
+          {
+            "num": 3,
+            "r": 0,
+            "g": 0,
+            "b": 255
+          },
+          {
+            "num": 1,
+            "r": 255,
+            "g": 0,
+            "b": 0
+          },
+          {
+            "num": 2,
+            "r": 0,
+            "g": 255,
+            "b": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "nondefault-escape-radius",
+      "description": "Preserve a nondefault squared escape radius.",
+      "overrides": {
+        "rSqLimit": 9.0
+      }
+    },
+    {
+      "id": "cubic-mandelbrot",
+      "description": "Preserve a nondefault Mandelbrot power.",
+      "overrides": {
+        "mandPowerReal": 3
+      }
+    },
+    {
+      "id": "minimum-iteration-adjustment",
+      "description": "Preserve the fractional iteration minimum adjustment.",
+      "overrides": {
+        "dFIterMin": 0.25
+      }
+    },
+    {
+      "id": "nonlinear-color-spacing",
+      "description": "Preserve nonlinear artistic color mapping.",
+      "overrides": {
+        "nBlocks": 20,
+        "spacingColorFar": 2.5,
+        "spacingColorNear": 1.5,
+        "yY": 0.5
+      }
+    },
+    {
+      "id": "known-interior-pixel",
+      "description": "Verify the known interior color at the origin.",
+      "overrides": {
+        "imageWidth": 1,
+        "imageHeight": 1,
+        "xCenter": 0.0,
+        "yCenter": 0.0,
+        "theta": 0.0
+      }
+    },
+    {
+      "id": "known-exterior-pixel",
+      "description": "Verify coloring at a known exterior coordinate.",
+      "overrides": {
+        "imageWidth": 1,
+        "imageHeight": 1,
+        "xCenter": 1.0,
+        "yCenter": 0.0,
+        "theta": 0.0
+      }
+    },
+    {
+      "id": "single-row",
+      "description": "Verify row-major representation for a single row.",
+      "overrides": {
+        "imageWidth": 31,
+        "imageHeight": 1
+      }
+    },
+    {
+      "id": "single-column",
+      "description": "Verify row-major representation for a single column.",
+      "overrides": {
+        "imageWidth": 1,
+        "imageHeight": 31
+      }
+    }
+  ]
+}

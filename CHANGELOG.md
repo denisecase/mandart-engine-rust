@@ -13,6 +13,35 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ---
 
+## [0.2.0] - 2026-11-28
+
+### Added
+
+- Native regression tests for empty and inconsistent color palettes.
+- Geometry cache verification covering all ten mathematical shape parameters.
+- Test-only instrumentation to count actual geometry computations.
+- 28 WebAssembly tests verifying geometry computation, cache reuse,
+  cache invalidation, and recoloring behavior.
+- Verification that invalid palettes do not initiate mathematical computation.
+- 17 deterministic fixtures for cross-target numerical agreement.
+- Native reference image generator using the existing core computational pipeline.
+- Reference image validation for dimensions, RGBA component counts,
+  row-major representation, and opacity.
+- Reproducible native RGBA reference results for subsequent WASM comparison.
+
+### Changed
+
+- Simplified palette index wrapping using modulo arithmetic.
+
+### Fixed
+
+- Prevented an infinite loop when coloring with an empty palette.
+- Preserved interior colors and image dimensions when native coloring
+  encounters an invalid palette.
+- Rejected empty and inconsistent palettes at the WASM image generation boundary.
+
+---
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
@@ -96,6 +125,8 @@ cargo clippy --fix --allow-dirty
 ./3_build_and_test.sh
 ./4_run.sh
 ./5_release_wasm.sh
+
+cargo run --locked --release --example generate_reference_images
 ```
 
 ### Task 3. Commit, push, tag
@@ -122,7 +153,8 @@ git push origin :refs/tags/vX.Z.Y
 
 ## Links
 
-[Unreleased]: https://github.com/denisecase/mandart-engine-rust/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/denisecase/mandart-engine-rust/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/denisecase/mandart-engine-rust/releases/tag/v0.2.0
 [0.1.0]: https://github.com/denisecase/mandart-engine-rust/releases/tag/v0.1.0
 
 <!-- markdownlint-enable MD024 -->
