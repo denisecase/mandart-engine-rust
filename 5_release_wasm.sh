@@ -24,7 +24,9 @@ set -euo pipefail
 
 echo "=== Verify workspace ==="
 
-./3_build_and_test.sh
+# WHY: Invoke Bash explicitly for cross-platform compatibility.
+#      Windows and Linux handle executable permissions differently.
+bash ./3_build_and_test.sh
 
 echo "=== Verify wasm-pack ==="
 
