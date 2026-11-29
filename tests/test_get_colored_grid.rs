@@ -308,3 +308,90 @@ fn test_empty_iteration_grid_returns_black_pixel() {
     // OBS: Documented here as the existing fallback behavior.
     assert_eq!(colored, vec![vec![vec![0.0, 0.0, 0.0]]]);
 }
+
+#[test]
+fn test_empty_palette_preserves_dimensions_and_fallback_colors() {
+    let grid = make_iteration_grid();
+    let shape = make_shape_inputs();
+    let mut colors = make_color_inputs();
+
+    colors.n_colors = 0;
+    colors.colors.clear();
+    colors.hues.clear();
+
+    let colored = get_colored_grid(&grid, &shape, &colors);
+
+    // REQ: Preserve the dimensions of the supplied iteration grid.
+    assert_eq!(colored.len(), 2);
+
+    for row in &colored {
+        assert_eq!(row.len(), 3);
+    }
+
+    // OBS: Exterior points use black when no palette is available.
+    assert_rgb(&colored[0][0], [0.0, 0.0, 0.0]);
+    assert_rgb(&colored[0][1], [0.0, 0.0, 0.0]);
+    assert_rgb(&colored[0][2], [0.0, 0.0, 0.0]);
+    assert_rgb(&colored[1][0], [0.0, 0.0, 0.0]);
+
+    // REQ: Interior points retain the Mandelbrot interior color.
+    assert_rgb(&colored[1][1], GREEN);
+    assert_rgb(&colored[1][2], GREEN);
+}
+
+#[test]
+fn test_inconsistent_palette_count_uses_fallback_colors() {
+    let grid = make_iteration_grid();
+    let shape = make_shape_inputs();
+    let mut colors = make_color_inputs();
+
+    colors.n_colors = 3;
+
+    let colored = get_colored_grid(&grid, &shape, &colors);
+
+    assert_eq!(
+        colored,
+        vec![
+            vec![
+                vec![0.0, 0.0, 0.0],
+                vec![0.0, 0.0, 0.0],
+                vec![0.0, 0.0, 0.0],
+            ],
+            vec![vec![0.0, 0.0, 0.0], GREEN.to_vec(), GREEN.to_vec(),],
+        ]
+    );
+}
+
+#[test]
+fn test_zero_declared_palette_count_uses_fallback_colors() {
+    let grid = make_iteration_grid();
+    let shape = make_shape_inputs();
+    let mut colors = make_color_inputs();
+
+    // WHY: A zero declared count must not reach palette wrapping,
+    //      even when the supplied color vector is nonempty.
+    colors.n_colors = 0;
+
+    let colored = get_colored_grid(&grid, &shape, &colors);
+
+    assert_rgb(&colored[0][0], [0.0, 0.0, 0.0]);
+    assert_rgb(&colored[1][1], GREEN);
+}
+
+#[test]
+fn test_empty_palette_preserves_all_interior_pixels() {
+    let shape = make_shape_inputs();
+    let mut colors = make_color_inputs();
+
+    colors.n_colors = 0;
+    colors.colors.clear();
+    colors.hues.clear();
+
+    let grid = vec![vec![30.0, 30.0, 30.0], vec![30.0, 30.0, 30.0]];
+
+    let colored = get_colored_grid(&grid, &shape, &colors);
+
+    for pixel in colored.iter().flatten() {
+        assert_rgb(pixel, GREEN);
+    }
+}

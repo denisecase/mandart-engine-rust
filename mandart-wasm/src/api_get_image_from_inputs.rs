@@ -280,3 +280,527 @@ pub fn api_clear_grid_cache() -> u32 {
     info!("Grid cache cleared, removed {} entries", size);
     size as u32
 }
+
+// === Geometry Computation Verification ===
+//
+// WHAT: Verify actual mathematical computation counts.
+//
+// WHY: Cache entry counts alone cannot establish that
+//      mathematical geometry was reused.
+//
+// REQ: Artistic changes must reuse cached geometry.
+// REQ: Mathematical changes must calculate distinct geometry.
+// REQ: Clearing the cache must require fresh computation.
+// REQ: Invalid palettes must not initiate geometry computation.
+//
+// OBS: These tests execute only in the WebAssembly test runtime.
+// OBS: Production builds contain no computation counter.
+
+#[cfg(all(test, target_arch = "wasm32"))]
+mod tests {
+    use super::*;
+    use wasm_bindgen_test::*;
+
+    // === Test Fixtures ===
+
+    fn make_shape_inputs() -> JsArtImageShapeInputs {
+        JsArtImageShapeInputs {
+            image_width: 5,
+            image_height: 3,
+            iterations_max: 100.0,
+            scale: 2.5,
+            x_center: -0.5,
+            y_center: 0.25,
+            theta: 0.0,
+            r_sq_limit: 4.0,
+            mand_power_real: 2,
+            d_f_iter_min: 0.1,
+        }
+    }
+
+    fn make_color_inputs() -> JsArtImageColorInputs {
+        JsArtImageColorInputs {
+            n_blocks: 10,
+            n_colors: 3,
+            spacing_color_far: 1.0,
+            spacing_color_near: 1.0,
+            y_y_input: 0.25,
+            mand_color: [10.0, 20.0, 30.0],
+            colors: vec![[255.0, 0.0, 0.0], [0.0, 255.0, 0.0], [0.0, 0.0, 255.0]],
+            hues: vec![
+                [1.0, 255.0, 0.0, 0.0],
+                [2.0, 0.0, 255.0, 0.0],
+                [3.0, 0.0, 0.0, 255.0],
+            ],
+        }
+    }
+
+    fn reset_verification_state() {
+        api_clear_grid_cache();
+
+        GEOMETRY_COMPUTATION_COUNT.with(|count| {
+            count.set(0);
+        });
+    }
+
+    fn computation_count() -> usize {
+        GEOMETRY_COMPUTATION_COUNT.with(|count| count.get())
+    }
+
+    fn generate_image(shape: &JsArtImageShapeInputs, color: &JsArtImageColorInputs) -> JsImageData {
+        let js_shape = serde_wasm_bindgen::to_value(shape).unwrap();
+        let js_color = serde_wasm_bindgen::to_value(color).unwrap();
+
+        let result = api_get_image_from_inputs(js_shape, js_color).unwrap();
+
+        serde_wasm_bindgen::from_value(result).unwrap()
+    }
+
+    // === Initial Computation ===
+
+    #[wasm_bindgen_test]
+    fn test_empty_cache_has_zero_geometry_computations() {
+        reset_verification_state();
+
+        assert_eq!(computation_count(), 0);
+    }
+
+    #[wasm_bindgen_test]
+    fn test_initial_image_requires_one_geometry_computation() {
+        reset_verification_state();
+
+        let shape = make_shape_inputs();
+        let color = make_color_inputs();
+
+        generate_image(&shape, &color);
+
+        assert_eq!(computation_count(), 1);
+    }
+
+    #[wasm_bindgen_test]
+    fn test_identical_inputs_reuse_existing_geometry() {
+        reset_verification_state();
+
+        let shape = make_shape_inputs();
+        let color = make_color_inputs();
+
+        let first = generate_image(&shape, &color);
+        let second = generate_image(&shape, &color);
+
+        assert_eq!(computation_count(), 1);
+        assert_eq!(first.width, second.width);
+        assert_eq!(first.height, second.height);
+        assert_eq!(first.data, second.data);
+    }
+
+    // === Artistic Changes ===
+
+    #[wasm_bindgen_test]
+    fn test_interior_color_change_does_not_recompute_geometry() {
+        reset_verification_state();
+
+        let mut shape = make_shape_inputs();
+        let mut color = make_color_inputs();
+
+        // WHY: Use a known interior point to verify that
+        //      recoloring actually changes the rendered pixel.
+        shape.image_width = 1;
+        shape.image_height = 1;
+        shape.x_center = 0.0;
+        shape.y_center = 0.0;
+
+        let first = generate_image(&shape, &color);
+
+        color.mand_color = [200.0, 100.0, 50.0];
+
+        let second = generate_image(&shape, &color);
+
+        assert_eq!(computation_count(), 1);
+        assert_eq!(first.data, vec![10, 20, 30, 255]);
+        assert_eq!(second.data, vec![200, 100, 50, 255]);
+    }
+
+    #[wasm_bindgen_test]
+    fn test_palette_change_does_not_recompute_geometry() {
+        reset_verification_state();
+
+        let shape = make_shape_inputs();
+        let mut color = make_color_inputs();
+
+        generate_image(&shape, &color);
+
+        color.colors = vec![
+            [0.0, 255.0, 255.0],
+            [255.0, 0.0, 255.0],
+            [255.0, 255.0, 0.0],
+        ];
+
+        color.hues = vec![
+            [1.0, 0.0, 255.0, 255.0],
+            [2.0, 255.0, 0.0, 255.0],
+            [3.0, 255.0, 255.0, 0.0],
+        ];
+
+        generate_image(&shape, &color);
+
+        assert_eq!(computation_count(), 1);
+    }
+
+    #[wasm_bindgen_test]
+    fn test_palette_size_change_does_not_recompute_geometry() {
+        reset_verification_state();
+
+        let shape = make_shape_inputs();
+        let mut color = make_color_inputs();
+
+        generate_image(&shape, &color);
+
+        color.n_colors = 1;
+        color.colors = vec![[100.0, 120.0, 140.0]];
+        color.hues = vec![[1.0, 100.0, 120.0, 140.0]];
+
+        generate_image(&shape, &color);
+
+        assert_eq!(computation_count(), 1);
+    }
+
+    #[wasm_bindgen_test]
+    fn test_block_count_change_does_not_recompute_geometry() {
+        reset_verification_state();
+
+        let shape = make_shape_inputs();
+        let mut color = make_color_inputs();
+
+        generate_image(&shape, &color);
+
+        color.n_blocks = 20;
+
+        generate_image(&shape, &color);
+
+        assert_eq!(computation_count(), 1);
+    }
+
+    #[wasm_bindgen_test]
+    fn test_far_spacing_change_does_not_recompute_geometry() {
+        reset_verification_state();
+
+        let shape = make_shape_inputs();
+        let mut color = make_color_inputs();
+
+        generate_image(&shape, &color);
+
+        color.spacing_color_far = 2.0;
+
+        generate_image(&shape, &color);
+
+        assert_eq!(computation_count(), 1);
+    }
+
+    #[wasm_bindgen_test]
+    fn test_near_spacing_change_does_not_recompute_geometry() {
+        reset_verification_state();
+
+        let shape = make_shape_inputs();
+        let mut color = make_color_inputs();
+
+        generate_image(&shape, &color);
+
+        color.spacing_color_near = 1.5;
+
+        generate_image(&shape, &color);
+
+        assert_eq!(computation_count(), 1);
+    }
+
+    #[wasm_bindgen_test]
+    fn test_color_plateau_change_does_not_recompute_geometry() {
+        reset_verification_state();
+
+        let shape = make_shape_inputs();
+        let mut color = make_color_inputs();
+
+        generate_image(&shape, &color);
+
+        color.y_y_input = 0.5;
+
+        generate_image(&shape, &color);
+
+        assert_eq!(computation_count(), 1);
+    }
+
+    #[wasm_bindgen_test]
+    fn test_repeated_recoloring_requires_one_geometry_computation() {
+        reset_verification_state();
+
+        let shape = make_shape_inputs();
+        let mut color = make_color_inputs();
+
+        for red in 0..20 {
+            color.mand_color = [f64::from(red), 100.0, 200.0];
+
+            generate_image(&shape, &color);
+        }
+
+        assert_eq!(computation_count(), 1);
+    }
+
+    // === Mathematical Changes ===
+
+    // WHY: Isolate each mathematical parameter change so that
+    //      no other change can mask a missing cache-key field.
+    fn assert_shape_change_recomputes_geometry(change: impl FnOnce(&mut JsArtImageShapeInputs)) {
+        reset_verification_state();
+
+        let mut shape = make_shape_inputs();
+        let color = make_color_inputs();
+
+        generate_image(&shape, &color);
+
+        assert_eq!(computation_count(), 1);
+
+        change(&mut shape);
+
+        generate_image(&shape, &color);
+
+        assert_eq!(computation_count(), 2);
+
+        // REQ: Repeating the changed shape must reuse its grid.
+        generate_image(&shape, &color);
+
+        assert_eq!(computation_count(), 2);
+    }
+
+    #[wasm_bindgen_test]
+    fn test_width_change_recomputes_geometry() {
+        assert_shape_change_recomputes_geometry(|shape| {
+            shape.image_width = 7;
+        });
+    }
+
+    #[wasm_bindgen_test]
+    fn test_height_change_recomputes_geometry() {
+        assert_shape_change_recomputes_geometry(|shape| {
+            shape.image_height = 7;
+        });
+    }
+
+    #[wasm_bindgen_test]
+    fn test_iteration_limit_change_recomputes_geometry() {
+        assert_shape_change_recomputes_geometry(|shape| {
+            shape.iterations_max = 200.0;
+        });
+    }
+
+    #[wasm_bindgen_test]
+    fn test_scale_change_recomputes_geometry() {
+        assert_shape_change_recomputes_geometry(|shape| {
+            shape.scale = 10.0;
+        });
+    }
+
+    #[wasm_bindgen_test]
+    fn test_x_center_change_recomputes_geometry() {
+        assert_shape_change_recomputes_geometry(|shape| {
+            shape.x_center = -1.0;
+        });
+    }
+
+    #[wasm_bindgen_test]
+    fn test_y_center_change_recomputes_geometry() {
+        assert_shape_change_recomputes_geometry(|shape| {
+            shape.y_center = -0.5;
+        });
+    }
+
+    #[wasm_bindgen_test]
+    fn test_rotation_change_recomputes_geometry() {
+        assert_shape_change_recomputes_geometry(|shape| {
+            shape.theta = 45.0;
+        });
+    }
+
+    #[wasm_bindgen_test]
+    fn test_negative_rotation_recomputes_geometry() {
+        assert_shape_change_recomputes_geometry(|shape| {
+            shape.theta = -45.0;
+        });
+    }
+
+    #[wasm_bindgen_test]
+    fn test_escape_radius_change_recomputes_geometry() {
+        assert_shape_change_recomputes_geometry(|shape| {
+            shape.r_sq_limit = 9.0;
+        });
+    }
+
+    #[wasm_bindgen_test]
+    fn test_power_change_recomputes_geometry() {
+        assert_shape_change_recomputes_geometry(|shape| {
+            shape.mand_power_real = 3;
+        });
+    }
+
+    #[wasm_bindgen_test]
+    fn test_minimum_iteration_threshold_recomputes_geometry() {
+        assert_shape_change_recomputes_geometry(|shape| {
+            shape.d_f_iter_min = 0.2;
+        });
+    }
+
+    // === Cache Precision ===
+
+    #[wasm_bindgen_test]
+    fn test_small_coordinate_change_recomputes_geometry() {
+        reset_verification_state();
+
+        let mut shape = make_shape_inputs();
+        let color = make_color_inputs();
+
+        shape.scale = 1_000_000_000.0;
+
+        generate_image(&shape, &color);
+
+        shape.x_center += 0.000000001;
+
+        generate_image(&shape, &color);
+
+        assert_eq!(computation_count(), 2);
+    }
+
+    // === Cache Lifecycle ===
+
+    #[wasm_bindgen_test]
+    fn test_returning_to_cached_shape_reuses_geometry() {
+        reset_verification_state();
+
+        let mut shape = make_shape_inputs();
+        let color = make_color_inputs();
+
+        let original_scale = shape.scale;
+
+        let first = generate_image(&shape, &color);
+
+        shape.scale = 10.0;
+
+        generate_image(&shape, &color);
+
+        assert_eq!(computation_count(), 2);
+
+        shape.scale = original_scale;
+
+        let restored = generate_image(&shape, &color);
+
+        assert_eq!(computation_count(), 2);
+        assert_eq!(first.data, restored.data);
+    }
+
+    #[wasm_bindgen_test]
+    fn test_clearing_cache_requires_fresh_geometry() {
+        reset_verification_state();
+
+        let shape = make_shape_inputs();
+        let color = make_color_inputs();
+
+        let first = generate_image(&shape, &color);
+
+        assert_eq!(computation_count(), 1);
+        assert_eq!(api_clear_grid_cache(), 1);
+
+        let second = generate_image(&shape, &color);
+
+        assert_eq!(computation_count(), 2);
+        assert_eq!(first.data, second.data);
+    }
+
+    // === Invalid Inputs ===
+
+    #[wasm_bindgen_test]
+    fn test_empty_palette_does_not_compute_geometry() {
+        reset_verification_state();
+
+        let shape = make_shape_inputs();
+        let mut color = make_color_inputs();
+
+        color.n_colors = 0;
+        color.colors.clear();
+        color.hues.clear();
+
+        let js_shape = serde_wasm_bindgen::to_value(&shape).unwrap();
+        let js_color = serde_wasm_bindgen::to_value(&color).unwrap();
+
+        assert!(api_get_image_from_inputs(js_shape, js_color).is_err());
+        assert_eq!(computation_count(), 0);
+        assert_eq!(api_clear_grid_cache(), 0);
+    }
+
+    #[wasm_bindgen_test]
+    fn test_inconsistent_palette_does_not_compute_geometry() {
+        reset_verification_state();
+
+        let shape = make_shape_inputs();
+        let mut color = make_color_inputs();
+
+        color.n_colors += 1;
+
+        let js_shape = serde_wasm_bindgen::to_value(&shape).unwrap();
+        let js_color = serde_wasm_bindgen::to_value(&color).unwrap();
+
+        assert!(api_get_image_from_inputs(js_shape, js_color).is_err());
+        assert_eq!(computation_count(), 0);
+        assert_eq!(api_clear_grid_cache(), 0);
+    }
+
+    // === Complete Computation Sequence ===
+
+    #[wasm_bindgen_test]
+    fn test_mathematical_and_artistic_computation_sequence() {
+        reset_verification_state();
+
+        let mut shape = make_shape_inputs();
+        let mut color = make_color_inputs();
+
+        // Initial artwork.
+        generate_image(&shape, &color);
+        assert_eq!(computation_count(), 1);
+
+        // Change exterior palette.
+        color.colors.reverse();
+        color.hues = vec![
+            [1.0, 0.0, 0.0, 255.0],
+            [2.0, 0.0, 255.0, 0.0],
+            [3.0, 255.0, 0.0, 0.0],
+        ];
+
+        generate_image(&shape, &color);
+        assert_eq!(computation_count(), 1);
+
+        // Change interior color.
+        color.mand_color = [200.0, 100.0, 50.0];
+
+        generate_image(&shape, &color);
+        assert_eq!(computation_count(), 1);
+
+        // Change color spacing.
+        color.spacing_color_far = 2.0;
+        color.spacing_color_near = 1.5;
+
+        generate_image(&shape, &color);
+        assert_eq!(computation_count(), 1);
+
+        // Change mathematical scale.
+        shape.scale = 10.0;
+
+        generate_image(&shape, &color);
+        assert_eq!(computation_count(), 2);
+
+        // Change mathematical rotation.
+        shape.theta = -45.0;
+
+        generate_image(&shape, &color);
+        assert_eq!(computation_count(), 3);
+
+        // Render identical inputs again.
+        generate_image(&shape, &color);
+        assert_eq!(computation_count(), 3);
+    }
+}
