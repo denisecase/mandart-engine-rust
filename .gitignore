@@ -35,3 +35,7 @@ Desktop.ini
 # === Local Development Dependencies ===
 
 node_modules/
+
+# === Generated npm distributions ===
+
+/dist-npm/

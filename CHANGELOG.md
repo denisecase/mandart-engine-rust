@@ -40,6 +40,8 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - OIDC Trusted Publishing configuration in publication workflows.
 - npm distribution packaging with explicit content and version verification.
 - SHA-256 verification of npm publication artifacts.
+- Reusable npm distribution packaging and verification script
+  for local development and automated publication.
 
 ### Changed
 
@@ -95,6 +97,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   - **MAJOR** - breaking changes
   - **MINOR** - backward-compatible additions
   - **PATCH** - fixes, documentation, tooling
+- Before 1.0.0, public APIs may change between minor releases.
 - Package versions are declared in Cargo manifests.
 - Git tags identify the corresponding source releases.
 - Tag `vX.Y.Z` to initiate registry publication.
@@ -122,7 +125,7 @@ Follow these steps when creating a new release.
 
 ### Task 1. Update release metadata
 
-1. Update `CITATION.cff`: version and date releases.
+1. Update `CITATION.cff`: version and release date.
 2. Update `CHANGELOG.md`: move from unreleased, add entry, update links
 3. Update version in `mandart-core/Cargo.toml`.
 4. Update version and core version in `mandart-cli/Cargo.toml`.
@@ -200,13 +203,14 @@ cargo package --locked --list -p mandart-core --allow-dirty
 cargo package --locked --list -p mandart-cli --allow-dirty
 
 cat public/pkg/package.json
+./6_package_npm.sh
 ```
 
 Verify that version and license match the intended release.
 Review third-party dependency licenses and satisfy applicable
 distribution and attribution requirements before publication.
 
-### Task 3. Commit, push, tag
+### Task 5. Commit, push, and verify
 
 ```shell
 git add -A
@@ -214,8 +218,8 @@ git commit -m "Prepare X.Y.Z"
 git push -u origin main
 ```
 
-Verify actions run on GitHub.
-Verify the committed core package:
+Verify pre-release action runs successfully on GitHub.
+Then, verify the committed core package:
 
 ```bash
 cargo package --locked -p mandart-core
@@ -273,9 +277,12 @@ Verify published packages at:
 
 ## Only As Needed (delete a tag)
 
+Only delete unpublished development tags.
+Never delete or reuse tags corresponding to published registry versions.
+
 ```shell
-git tag -d vX.Z.Y
-git push origin :refs/tags/vX.Z.Y
+git tag -d vX.Y.Z
+git push origin :refs/tags/vX.Y.Z
 ```
 
 ## Links
