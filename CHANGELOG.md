@@ -120,15 +120,21 @@ npx markdownlint-cli2 --fix
 cargo generate-lockfile
 cargo fmt --all
 ./2_install_deps.sh
-
-cargo fmt --all
-cargo clippy --fix --allow-dirty
-
 ./3_build_and_test.sh
 ./4_run.sh
 ./5_release_wasm.sh
 
 cargo run --locked --release --example generate_reference_images
+
+cargo package --locked --list -p mandart-core
+cargo package --locked -p mandart-core
+
+for crate in mandart-core mandart-cli; do
+    cp LICENSE "$crate/"
+    cp NOTICE "$crate/"
+    cp CITATION.cff "$crate/"
+done
+
 ```
 
 ### Task 3. Commit, push, tag

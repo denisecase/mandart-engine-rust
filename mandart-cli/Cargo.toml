@@ -37,6 +37,16 @@ homepage = "https://denisecase.github.io/mandart-engine-rust/"
 repository = "https://github.com/denisecase/mandart-engine-rust"
 readme = "README.md"
 authors = ["Bruce H. Johnson", "Denise M. Case"]
+# WHY: Explicitly control the published crate contents.
+# WHY: Preserve licensing, attribution, and citation information.
+# REQ: Never distribute unrelated artwork or generated artifacts.
+include = [
+    "src/**",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "CITATION.cff",
+]
 
 [dependencies]
 

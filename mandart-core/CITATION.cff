@@ -1,0 +1,66 @@
+# ============================================================
+# CITATION.cff (How to cite this project)
+# ============================================================
+# REQ: Professional open projects SHOULD include this file.
+# USAGE: See https://citation-file-format.github.io/ for details.
+# check with:
+# uvx cffconvert --validate
+
+cff-version: "1.2.0"
+message: "If you use this project, please cite it using the information in CITATION.cff."
+type: software
+
+title: "MandArt Engine Rust"
+version: "0.2.0"
+date-released: "2026-11-28"
+
+authors:
+  - family-names: Johnson
+    given-names: Bruce H.
+    affiliation: "Applied Physics Engineering"
+  - family-names: Case
+    given-names: Denise M.
+    orcid: "https://orcid.org/0000-0001-6165-7389"
+    affiliation: "Northwest Missouri State University, USA"
+
+repository-code: "https://github.com/denisecase/mandart-engine-rust"
+url: "https://github.com/denisecase/mandart-engine-rust"
+license: Apache-2.0
+
+abstract: |
+  MandArt Engine Rust is an open-source computational engine
+  for the creation, exploration, and recoloring of fractal art.
+
+  The project builds upon the original MandArt computational
+  software developed by Bruce H. Johnson between 1990 and 2024,
+  with implementation contributions from Denise M. Case.
+  The Rust and WebAssembly implementation continues the
+  development of the original MandArt computational system.
+
+  The engine separates mathematical geometry from artistic
+  color mapping, enabling responsive recoloring without
+  unnecessary recomputation of the underlying fractal structure.
+
+  Computational capabilities include generalized Mandelbrot
+  calculations, fractional iteration calculations, configurable
+  magnification and rotation, nonlinear color mapping,
+  precision-preserving geometry caching, and native and
+  WebAssembly image generation.
+
+  The project emphasizes computational correctness,
+  reproducibility, interoperability, and independently
+  verifiable numerical behavior.
+
+keywords:
+  - mandart
+  - fractal-art
+  - mandelbrot
+  - fractals
+  - computational-mathematics
+  - creative-computing
+  - scientific-computing
+  - numerical-verification
+  - reproducibility
+  - rust
+  - webassembly
+  - open-source
