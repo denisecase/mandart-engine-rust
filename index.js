@@ -1,4 +1,5 @@
-const IS_GITHUB_PAGES = window.location.hostname.includes("github.io");
+// WHY: Match the exact deployment hostname, not an arbitrary substring.
+const IS_GITHUB_PAGES = window.location.hostname === "denisecase.github.io";
 
 // Define Base Paths
 const LOCAL_BASE_PATH = "./";

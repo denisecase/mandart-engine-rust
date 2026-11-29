@@ -62,6 +62,8 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Rejected empty and inconsistent palettes at the WASM image generation boundary.
 - Corrected nested shell script invocation for cross-platform compatibility.
 - Excluded unintended generated images from published Cargo packages.
+- Replaced substring-based GitHub Pages hostname detection
+  with exact hostname matching.
 
 ---
 
