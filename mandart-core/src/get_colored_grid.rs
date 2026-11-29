@@ -30,6 +30,28 @@ pub fn get_colored_grid(
     // Use the same dimensions as the input grid for consistency
     let mut color_grid = vec![vec![vec![0.0; 3]; grid_width]; grid_height];
 
+    // REQ: Never perform exterior color mapping with an empty
+    //      or inconsistent palette.
+    // WHY: A zero color count prevents termination of the
+    //      palette-index wrapping operation.
+    //
+    // OBS: Preserve the existing grid-returning interface.
+    //      Interior points retain mand_color; exterior points
+    //      retain the initialized black fallback color.
+    if color_inputs.n_colors == 0 || color_inputs.n_colors != color_inputs.colors.len() {
+        log::warn!("Invalid exterior palette; using fallback colors.");
+
+        for (y, row) in iter_grid.iter().enumerate() {
+            for (x, &value) in row[..grid_width].iter().enumerate() {
+                if value >= shape_inputs.iterations_max {
+                    color_grid[y][x].copy_from_slice(&color_inputs.mand_color);
+                }
+            }
+        }
+
+        return color_grid;
+    }
+
     // Calculate the min iteration value
     let mut f_iter_min = f64::INFINITY;
 
@@ -93,7 +115,7 @@ pub fn get_colored_grid(
                         && h >= block_bound[block]
                         && h < block_bound[block + 1]
                     {
-                        let mut block0 = block;
+                        let block0 = block % n_colors;
 
                         // Apply non-linear mapping based on y_y
                         if (h - block_bound[block]) / (block_bound[block + 1] - block_bound[block])
@@ -110,15 +132,9 @@ pub fn get_colored_grid(
                         let x_x = (h - block_bound[block])
                             / (block_bound[block + 1] - block_bound[block]);
 
-                        // Wrap around if needed
-                        while block0 >= n_colors {
-                            block0 -= n_colors;
-                        }
-
-                        let mut block1 = block0 + 1;
-                        if block1 >= n_colors {
-                            block1 -= n_colors;
-                        }
+                        // REQ: Wrap palette indices without repeated subtraction.
+                        // OBS: The nonempty palette guard ensures n_colors > 0.
+                        let block1 = (block0 + 1) % n_colors;
 
                         // Linear interpolation between colors
                         if block0 < color_inputs.colors.len() && block1 < color_inputs.colors.len()

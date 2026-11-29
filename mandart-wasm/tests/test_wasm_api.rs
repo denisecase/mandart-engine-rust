@@ -319,6 +319,50 @@ fn test_wasm_parser_preserves_hue_number_ordering() {
 // === Error Handling ===
 
 #[wasm_bindgen_test]
+fn test_wasm_image_rejects_empty_palette() {
+    let (shape, mut color) = make_inputs();
+
+    color.n_colors = 0;
+    color.colors.clear();
+    color.hues.clear();
+
+    let js_shape = serde_wasm_bindgen::to_value(&shape).unwrap();
+    let js_color = serde_wasm_bindgen::to_value(&color).unwrap();
+
+    assert!(api_get_image_from_inputs(js_shape, js_color).is_err());
+}
+
+#[wasm_bindgen_test]
+fn test_wasm_image_rejects_inconsistent_palette_count() {
+    let (shape, mut color) = make_inputs();
+
+    color.n_colors += 1;
+
+    let js_shape = serde_wasm_bindgen::to_value(&shape).unwrap();
+    let js_color = serde_wasm_bindgen::to_value(&color).unwrap();
+
+    assert!(api_get_image_from_inputs(js_shape, js_color).is_err());
+}
+
+#[wasm_bindgen_test]
+fn test_wasm_image_supports_single_color_palette() {
+    let (shape, mut color) = make_inputs();
+
+    color.n_colors = 1;
+    color.colors = vec![[100.0, 120.0, 140.0]];
+    color.hues = vec![[1.0, 100.0, 120.0, 140.0]];
+
+    let image = generate_wasm_image(&shape, &color);
+
+    assert_eq!(image.width, shape.image_width);
+    assert_eq!(image.height, shape.image_height);
+    assert_eq!(
+        image.data.len(),
+        (shape.image_width * shape.image_height * 4) as usize
+    );
+}
+
+#[wasm_bindgen_test]
 fn test_wasm_grid_rejects_invalid_inputs() {
     let result = api_get_grid_from_shape_inputs(JsValue::NULL);
 

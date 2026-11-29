@@ -441,6 +441,26 @@ fn test_power_change_creates_distinct_cache_entry() {
     assert_eq!(cached, fresh);
 }
 
+#[wasm_bindgen_test]
+fn test_minimum_iteration_threshold_change_creates_distinct_cache_entry() {
+    api_clear_grid_cache();
+
+    let mut shape = make_shape_inputs();
+    let color = make_color_inputs();
+
+    generate_image(&shape, &color);
+
+    shape.d_f_iter_min = 0.2;
+
+    let cached = generate_image(&shape, &color);
+
+    assert_eq!(api_clear_grid_cache(), 2);
+
+    let fresh = generate_uncached_image(&shape, &color);
+
+    assert_eq!(cached, fresh);
+}
+
 // === Cache Key Precision ===
 
 #[wasm_bindgen_test]

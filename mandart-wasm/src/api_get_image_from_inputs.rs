@@ -67,6 +67,20 @@ const MAX_CACHE_SIZE: usize = 5; // Maximum number of grids to cache
 const MAX_IMAGE_DIMENSION: u32 = 10_000;
 const MAX_TOTAL_PIXELS: u32 = 100_000_000;
 
+// WHAT: Test-only count of actual geometry computations.
+//
+// WHY: Cache entry counts alone cannot prove that existing
+//      grids were reused rather than recalculated.
+//
+// REQ: Count actual invocations of the mathematical grid
+//      calculation within the cached image generation path.
+// REQ: Exclude diagnostics from production WASM builds.
+#[cfg(all(test, target_arch = "wasm32"))]
+thread_local! {
+    static GEOMETRY_COMPUTATION_COUNT: std::cell::Cell<usize> =
+        const { std::cell::Cell::new(0) };
+}
+
 // Thread-local storage for grid cache
 thread_local! {
     static GRID_CACHE: std::cell::RefCell<HashMap<SimpleGridCacheKey, Vec<Vec<f64>>>> =
@@ -152,6 +166,15 @@ pub fn api_get_image_from_inputs(
         return Err(JsValue::from_str("Scale must be a positive number"));
     }
 
+    // REQ: Image generation requires a nonempty exterior palette.
+    // REQ: The declared color count must match the supplied colors.
+    // WHY: Reject invalid artistic inputs before computing geometry.
+    if color_inputs.n_colors == 0 || color_inputs.n_colors != color_inputs.colors.len() {
+        return Err(JsValue::from_str(
+            "Invalid color palette: a nonempty, consistent palette is required",
+        ));
+    }
+
     // Add detailed logging
     info!(
         "Processing image: {}x{}, max_iter: {:.2}, scale: {:.4}",
@@ -178,6 +201,11 @@ pub fn api_get_image_from_inputs(
         } else {
             info!("Calculating new grid for shape inputs");
             // Calculate the grid using the core function
+            #[cfg(all(test, target_arch = "wasm32"))]
+            GEOMETRY_COMPUTATION_COUNT.with(|count| {
+                count.set(count.get() + 1);
+            });
+
             let new_grid = get_grid_from_shape_inputs(&rust_shape_inputs);
 
             // Manage cache size
