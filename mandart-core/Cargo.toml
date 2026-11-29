@@ -27,11 +27,16 @@
 [package]
 name = "mandart-core"
 version = "0.2.0"
+license = "Apache-2.0"
 
 # WHY: Use the Rust 2024 language edition.
 edition = "2024"
+
 description = "Core computational library for the MandArt fractal art engine"
+homepage = "https://denisecase.github.io/mandart-engine-rust/"
 repository = "https://github.com/denisecase/mandart-engine-rust"
+readme = "README.md"
+authors = ["Bruce H. Johnson", "Denise M. Case"]
 
 [dependencies]
 

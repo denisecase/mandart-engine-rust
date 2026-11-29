@@ -27,11 +27,16 @@
 [package]
 name = "mandart-cli"
 version = "0.2.0"
+license = "Apache-2.0"
 
 # WHY: Use the Rust 2024 language edition.
 edition = "2024"
+
 description = "Command-line interface for the MandArt fractal art engine"
+homepage = "https://denisecase.github.io/mandart-engine-rust/"
 repository = "https://github.com/denisecase/mandart-engine-rust"
+readme = "README.md"
+authors = ["Bruce H. Johnson", "Denise M. Case"]
 
 [dependencies]
 
@@ -52,6 +57,7 @@ log = "0.4.26"
 [[bin]]
 
 # WHY: Explicitly identify the executable and its entry point.
+# WHY: Provide a recognizable command when installed from crates.io.
 # REQ: The binary name must match the name used in 4_run.sh.
-name = "main"
+name = "mandart-cli"
 path = "src/main.rs"

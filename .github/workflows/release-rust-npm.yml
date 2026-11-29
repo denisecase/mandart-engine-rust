@@ -1,0 +1,391 @@
+# ============================================================
+# .github/workflows/release-rust-npm.yml (RUST-WASM-NPM-REPOS)
+# ============================================================
+# Updated: 2026-11-28
+#
+# WHAT: Publish a Rust-generated WebAssembly package to npm.
+#
+# WHY: Distribute verified Rust computational capabilities
+#      to JavaScript and WebAssembly consumers.
+# WHY: Use standard package management infrastructure.
+# WHY: Establish reproducible, versioned dependencies.
+#
+# REQ: Trigger ONLY on version tags like v1.2.3.
+# REQ: npm package must be configured for Trusted Publishing (OIDC).
+# REQ: pre-release-rust.yml must validate and build the
+#      WebAssembly distribution.
+# REQ: Publish the exact verified npm package tarball.
+# REQ: Package version MUST match the release tag.
+# REQ: Never create or modify Git tags automatically.
+#
+# OBS: Three jobs, deliberately separated:
+#      1) pre-release - validates Rust and builds WASM.
+#      2) package     - prepares and verifies the npm tarball.
+#      3) publish-npm - publishes the exact verified tarball.
+#
+# OBS: release-on-tag.yml handles GitHub Release publication.
+# OBS: No long-lived npm publication token is required.
+# OBS: npm generates provenance when publishing eligible
+#      public packages through Trusted Publishing.
+#
+# CUSTOM: Configure the npm package name and distribution path
+#         for each repository.
+#
+# SKILLS: Rust, WebAssembly, npm, GitHub Actions,
+#         artifact verification, and OIDC Trusted Publishing.
+# ============================================================
+
+name: Release (Rust WASM to npm)
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+  # WHY: Workflow default is read-only; jobs elevate as needed.
+
+env:
+  NPM_PACKAGE_NAME: "@denisecase/mandart-wasm"
+  WASM_PACKAGE_DIR: "public/pkg"
+
+concurrency:
+  group: release-rust-npm-${{ github.ref }}
+  cancel-in-progress: false
+  # WHY: Serialize npm releases per tag and never cancel
+  #      a publication in progress.
+
+jobs:
+
+  # ============================================================
+  # === PRIOR: Validate and build the WASM distribution. ===
+  # ============================================================
+
+  pre-release:
+    uses: ./.github/workflows/pre-release-rust.yml
+    # WHY: Reuse the same verification process used before release.
+
+  # ============================================================
+  # === PACKAGE: Prepare the npm distribution. ===
+  # ============================================================
+
+  package-npm:
+    needs: pre-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+
+      # ========================================================
+      # === A) ASSEMBLE: Checkout and prepare environment ===
+      # ========================================================
+
+      - name: A1) Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+        # WHY: Access license, citation, and package metadata.
+
+      - name: A2) Configure Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+        # WHY: Use a supported Node.js release.
+        # OBS: No application dependency installation is required.
+
+      - name: A3) Download verified WASM distribution
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: mandart-wasm
+          path: public/pkg
+        # WHY: Package the verified distribution without
+        #      rebuilding the computational engine.
+
+      # ========================================================
+      # === B) VERIFY AND PREPARE PACKAGE ===
+      # ========================================================
+
+      - name: B1) Validate release version
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "ERROR: Invalid release tag: $GITHUB_REF_NAME"
+            exit 1
+          fi
+
+          expected="${GITHUB_REF_NAME#v}"
+
+          actual="$(node -p \
+            "require('./public/pkg/package.json').version")"
+
+          if [[ "$actual" != "$expected" ]]; then
+            echo "ERROR: Package version $actual does not match $expected"
+            exit 1
+          fi
+
+          echo "PASS: Package version $actual"
+
+      - name: B2) Configure npm package metadata
+        shell: bash
+        working-directory: public/pkg
+        run: |
+          set -euo pipefail
+
+          npm pkg set "name=$NPM_PACKAGE_NAME"
+          npm pkg set "publishConfig.access=public"
+          npm pkg set "publishConfig.registry=https://registry.npmjs.org/"
+
+          npm pkg set "repository.type=git"
+          npm pkg set \
+            "repository.url=git+https://github.com/${GITHUB_REPOSITORY}.git"
+
+          node -p "JSON.stringify(require('./package.json'), null, 2)"
+        # WHY: Establish the npm package identity.
+        # OBS: The generated version and license must originate
+        #      from the Rust package metadata.
+
+      - name: B3) Include license and citation information
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cp LICENSE "$WASM_PACKAGE_DIR/"
+          cp NOTICE "$WASM_PACKAGE_DIR/"
+          cp CITATION.cff "$WASM_PACKAGE_DIR/"
+          cp mandart-wasm/README.md "$WASM_PACKAGE_DIR/README.md"
+        # WHY: Provide documentation specific to JavaScript consumers.
+        # WHY: Preserve licensing, attribution, and citation
+        #      information in the distributed package.
+
+      - name: B4) Download native reference results
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: native-reference-images
+          path: public/pkg/verification
+        # WHY: Distribute reference evidence with the exact
+        #      computational engine it describes.
+
+      - name: B5) Verify package inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { readFileSync, statSync } from "node:fs";
+
+          const root = "public/pkg";
+          const version = process.env.GITHUB_REF_NAME.slice(1);
+
+          const files = [
+            "mandart_wasm.js",
+            "mandart_wasm_bg.wasm",
+            "mandart_wasm.d.ts",
+            "mandart_wasm_bg.wasm.d.ts",
+            "package.json",
+            "README.md",
+            "LICENSE",
+            "NOTICE",
+            "CITATION.cff",
+            "verification/numerical-agreement.json",
+          ];
+
+          for (const file of files) {
+            assert.ok(statSync(`${root}/${file}`).size > 0, file);
+          }
+
+          const metadata = JSON.parse(
+            readFileSync(`${root}/package.json`, "utf8"),
+          );
+
+          const reference = JSON.parse(
+            readFileSync(
+              `${root}/verification/numerical-agreement.json`,
+              "utf8",
+            ),
+          );
+
+          assert.equal(metadata.name, process.env.NPM_PACKAGE_NAME);
+          assert.equal(metadata.version, version);
+          assert.equal(metadata.license, "Apache-2.0");
+
+          assert.equal(reference.schema_version, 1);
+          assert.equal(reference.engine_version, version);
+          assert.equal(reference.pixel_format, "RGBA8");
+          assert.equal(reference.pixel_order, "row-major");
+          assert.ok(reference.fixtures.length > 0);
+
+          console.log("PASS: npm package inputs");
+          JS
+
+      # ========================================================
+      # === C) BUILD AND VERIFY npm PACKAGE ===
+      # ========================================================
+
+      - name: C1) Define distribution contents
+        shell: bash
+        working-directory: public/pkg
+        run: |
+          set -euo pipefail
+
+          npm pkg delete files
+
+          npm pkg set \
+            'files[0]=mandart_wasm.js' \
+            'files[1]=mandart_wasm_bg.wasm' \
+            'files[2]=mandart_wasm.d.ts' \
+            'files[3]=mandart_wasm_bg.wasm.d.ts' \
+            'files[4]=README.md' \
+            'files[5]=LICENSE' \
+            'files[6]=NOTICE' \
+            'files[7]=CITATION.cff' \
+            'files[8]=verification/'
+        # WHY: Use an explicit distribution allowlist.
+        # REQ: Do not accidentally distribute unrelated artwork
+        #      or obsolete WebAssembly artifacts.
+
+      - name: C2) Build npm package tarball
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p dist-npm
+
+          npm pack "./$WASM_PACKAGE_DIR" \
+            --ignore-scripts \
+            --pack-destination dist-npm
+
+          ls -lh dist-npm/
+        # WHY: Create the exact distribution to be published.
+
+      - name: C3) Verify packaged contents
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          shopt -s nullglob
+          archives=(dist-npm/*.tgz)
+
+          if [[ "${#archives[@]}" -ne 1 ]]; then
+            echo "ERROR: Expected exactly one npm tarball"
+            exit 1
+          fi
+
+          tar -tzf "${archives[0]}" > package-contents.txt
+
+          cat package-contents.txt
+
+          required_files=(
+            mandart_wasm.js
+            mandart_wasm_bg.wasm
+            mandart_wasm.d.ts
+            mandart_wasm_bg.wasm.d.ts
+            package.json
+            README.md
+            LICENSE
+            NOTICE
+            CITATION.cff
+            verification/numerical-agreement.json
+          )
+
+          for file in "${required_files[@]}"; do
+            grep -Fx "package/$file" package-contents.txt
+          done
+
+          (
+            cd dist-npm
+            sha256sum ./*.tgz > SHA256SUMS.txt
+          )
+
+          echo "PASS: npm distribution contents"
+        # WHY: Verify actual packaged contents rather than
+        #      assuming npm included all required files.
+
+      - name: C4) Upload verified npm package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dist-npm
+          path: dist-npm/
+          if-no-files-found: error
+        # WHY: Transfer the exact verified package to the
+        #      privileged publication job.
+
+  # ============================================================
+  # === PUBLISH TO NPM: Upload verified distribution only. ===
+  # ============================================================
+
+  publish-npm:
+    needs: package-npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: npm
+
+    permissions:
+      contents: read
+      id-token: write
+      # WHY: npm Trusted Publishing (OIDC).
+
+    steps:
+
+      # ========================================================
+      # === A) ASSEMBLE: Configure publication environment ===
+      # ========================================================
+
+      - name: A1) Configure Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org/"
+          package-manager-cache: false
+
+      - name: A2) Inspect publication tools
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          node --version
+          npm --version
+        # REQ: Node.js and npm versions must support
+        #      npm Trusted Publishing.
+
+      - name: A3) Download verified npm package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: dist-npm
+          path: dist-npm
+
+      - name: A4) Verify downloaded package
+        shell: bash
+        working-directory: dist-npm
+        run: |
+          set -euo pipefail
+
+          sha256sum --check SHA256SUMS.txt
+
+      # ========================================================
+      # === B) PUBLISH TO NPM ===
+      # ========================================================
+
+      - name: B1) Publish to npm with Trusted Publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          shopt -s nullglob
+          archives=(dist-npm/*.tgz)
+
+          if [[ "${#archives[@]}" -ne 1 ]]; then
+            echo "ERROR: Expected exactly one npm tarball"
+            exit 1
+          fi
+
+          npm publish "${archives[0]}" \
+            --access public \
+            --ignore-scripts
+        # OBS: No NODE_AUTH_TOKEN secret is required.
+        # OBS: npm automatically obtains an OIDC credential.
+        # OBS: Eligible public packages receive provenance.

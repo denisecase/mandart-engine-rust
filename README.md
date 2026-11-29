@@ -15,6 +15,63 @@ A Rust computational engine for generating and coloring mathematical
 fractal art, with native command-line and browser-based WebAssembly
 (WASM) interfaces.
 
+MandArt builds upon the original computational software developed
+by Bruce H. Johnson between 1990 and 2024, with implementation
+contributions from Denise M. Case.
+
+The Rust implementation continues the development of MandArt as
+an open-source, independently reusable computational engine.
+
+The engine separates mathematical structure from artistic color
+mapping, allowing users to explore colors without unnecessarily
+recalculating the underlying fractal geometry.
+
+## Installation
+
+MandArt Engine Rust provides three distribution interfaces.
+
+| Package | Registry | Intended Use |
+| --- | --- | --- |
+| `mandart-core` | crates.io | Rust library integration |
+| `mandart-cli` | crates.io | Native command-line execution |
+| `@denisecase/mandart-wasm` | npm | JavaScript and browser integration |
+
+### Rust Library
+
+Add the computational engine to an existing Rust project.
+
+```bash
+cargo add mandart-core
+```
+
+### Native Command-Line Application
+
+Install the native MandArt command-line application.
+
+```bash
+cargo install mandart-cli --locked
+```
+
+### JavaScript and WebAssembly
+
+Add the compiled MandArt WebAssembly engine to a JavaScript project.
+
+```bash
+npm install @denisecase/mandart-wasm
+```
+
+JavaScript consumers do not need to install Rust, Cargo,
+or wasm-pack.
+
+The npm package provides the compiled WebAssembly binary,
+JavaScript bindings, TypeScript declarations, and native
+computational reference results.
+
+### Build from Source
+
+To develop or modify the computational engine, follow the
+development environment instructions below.
+
 ## MandArt Ecosystem
 
 - [MandArt](https://github.com/denisecase/MandArt) - SwiftUI application
@@ -386,3 +443,35 @@ testing WebAssembly integration independently of MandArt Web.
 See <https://denisecase.github.io/mandart-engine-rust/>.
 
 ![MandArt Engine WebAssembly test page](./index.png)
+
+## Annotations
+
+[.annotations/annotations.md](https://github.com/denisecase/mandart-engine-rust/blob/main/.annotations/annotations.md)
+
+## Changelog
+
+[CHANGELOG.md](https://github.com/denisecase/mandart-engine-rust/blob/main/CHANGELOG.md)
+
+## Citation
+
+[CITATION.cff](https://github.com/denisecase/mandart-engine-rust/blob/main/CITATION.cff)
+
+## License
+
+The software is licensed under the
+[Apache License, Version 2.0](LICENSE).
+
+See [NOTICE](NOTICE) for copyright and attribution information.
+
+Original MandArt artwork and artistic picture definitions
+are excluded from the software license unless explicitly
+licensed otherwise.
+
+Third-party components remain subject to their respective licenses.
+
+## Releases
+
+- [GitHub Releases](https://github.com/denisecase/mandart-engine-rust/releases)
+- [mandart-core on crates.io](https://crates.io/crates/mandart-core)
+- [mandart-cli on crates.io](https://crates.io/crates/mandart-cli)
+- [MandArt WASM on npm](https://www.npmjs.com/package/@denisecase/mandart-wasm)

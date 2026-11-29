@@ -83,11 +83,12 @@ Follow these steps when creating a new release.
 
 ### Task 1. Update release metadata
 
-1. Update `CHANGELOG.md`: move from unreleased, add entry, update links
-2. Update version in `Cargo.toml`.
-3. Update version in `mandart-cli/Cargo.toml`.
-4. Update version in `mandart-core/Cargo.toml`.
-5. Update version in `mandart-wasm/Cargo.toml`.
+1. Update `CITATION.cff`: version and date releases.
+2. Update `CHANGELOG.md`: move from unreleased, add entry, update links
+3. Update version in `Cargo.toml`.
+4. Update version in `mandart-cli/Cargo.toml`.
+5. Update version in `mandart-core/Cargo.toml`.
+6. Update version in `mandart-wasm/Cargo.toml`.
 
 ### Task 2. Validate
 

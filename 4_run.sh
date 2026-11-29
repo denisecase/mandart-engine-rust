@@ -21,6 +21,6 @@ set -euo pipefail
 
 echo "=== Run MandArt CLI ==="
 
-cargo run --locked -p mandart-cli --bin main -- "$@"
+cargo run --locked -p mandart-cli --bin mandart-cli -- "$@"
 
 echo "MandArt CLI finished."

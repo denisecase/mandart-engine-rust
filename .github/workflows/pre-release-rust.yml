@@ -41,6 +41,8 @@ on:
 
   workflow_dispatch:
 
+  workflow_call:
+
 permissions:
   contents: read
 
@@ -121,6 +123,23 @@ jobs:
         # before generating WebAssembly distribution artifacts.
         # OBS: Avoid running the complete verification suite twice.
 
+      - name: B3) Generate native reference images
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cargo clippy \
+            --locked \
+            --example generate_reference_images \
+            -- -D warnings
+
+          cargo run \
+            --locked \
+            --release \
+            --example generate_reference_images
+        # WHY: Establish reproducible native computational
+        #      reference results for downstream WASM verification.
+
       # ============================================================
       # === C) PUBLISH: Upload verified workflow artifacts ===
       # ============================================================
@@ -133,3 +152,12 @@ jobs:
           if-no-files-found: error
         # WHY: Preserve the verified WebAssembly distribution
         # for inspection and subsequent use.
+
+      - name: C2) Upload native reference results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: native-reference-images
+          path: target/reference-images/numerical-agreement.json
+          if-no-files-found: error
+        # WHY: Distribute native reference evidence with
+        #      the verified computational engine.

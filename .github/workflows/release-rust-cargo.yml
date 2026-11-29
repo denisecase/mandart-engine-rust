@@ -1,0 +1,218 @@
+# ============================================================
+# .github/workflows/release-rust-cargo.yml (RUST-CRATES-REPOS)
+# ============================================================
+# Updated: 2026-11-28
+#
+# WHAT: Publish verified Rust crates to crates.io.
+#
+# WHY: Distribute reusable Rust libraries and native tools
+#      through standard Rust package management infrastructure.
+# WHY: Preserve explicit package identity and version history.
+# WHY: Use short-lived publication credentials.
+#
+# REQ: Trigger ONLY on version tags like v1.2.3.
+# REQ: Each published crate must be configured for
+#      crates.io Trusted Publishing (OIDC).
+# REQ: All selected crate versions MUST match the release tag.
+# REQ: Inter-crate dependencies must include registry versions.
+# REQ: Publish dependency crates before dependent crates.
+# REQ: Retain Cargo package verification.
+# REQ: Never create or modify Git tags automatically.
+#
+# OBS: Two jobs, deliberately separated:
+#      1) pre-release - verifies the Rust workspace.
+#      2) publish-cargo - packages, verifies, and publishes
+#                         selected Rust crates.
+#
+# OBS: release-on-tag.yml handles GitHub Release publication.
+# OBS: release-rust-npm.yml handles WASM publication to npm.
+# OBS: Cargo creates and verifies registry packages during
+#      publication; unlike npm, publication does not consume
+#      a previously uploaded tarball.
+#
+# CUSTOM: Specify which workspace crates to publish and
+#         their dependency order.
+#
+# SKILLS: Rust, Cargo, crates.io, GitHub Actions,
+#         dependency management, and OIDC Trusted Publishing.
+# ============================================================
+
+name: Release (Rust Cargo)
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+  # WHY: Workflow default is read-only; jobs elevate as needed.
+
+concurrency:
+  group: release-rust-cargo-${{ github.ref }}
+  cancel-in-progress: false
+  # WHY: Serialize Cargo releases per tag and never cancel
+  #      a publication in progress.
+
+jobs:
+
+  # ============================================================
+  # === PRIOR: Validate the Rust workspace. ===
+  # ============================================================
+
+  pre-release:
+    uses: ./.github/workflows/pre-release-rust.yml
+    # WHY: Never publish crates that have failed verification.
+
+  # ============================================================
+  # === PUBLISH TO CRATES.IO ===
+  # ============================================================
+
+  publish-cargo:
+    needs: pre-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: crates-io
+
+    permissions:
+      contents: read
+      id-token: write
+      # WHY: crates.io Trusted Publishing (OIDC).
+
+    steps:
+
+      # ========================================================
+      # === A) ASSEMBLE: Checkout and configure environment ===
+      # ========================================================
+
+      - name: A1) Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+        # WHY: Package the exact tagged Rust source.
+
+      - name: A2) Configure Rust toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rustup update stable
+          rustup default stable
+
+          rustc --version
+          cargo --version
+        # WHY: Use a supported stable Rust toolchain.
+
+      - name: A3) Verify locked workspace dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cargo fetch --locked
+        # REQ: Use the committed dependency lockfile.
+
+      # ========================================================
+      # === B) VERIFY PUBLICATION METADATA ===
+      # ========================================================
+
+      - name: B1) Validate release tag
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "ERROR: Invalid release tag: $GITHUB_REF_NAME"
+            exit 1
+          fi
+
+          echo "PASS: Release tag $GITHUB_REF_NAME"
+
+      - name: B2) Verify crate metadata matches release
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          version="${GITHUB_REF_NAME#v}"
+
+          cargo metadata \
+            --locked \
+            --no-deps \
+            --format-version 1 > cargo-metadata.json
+
+          for crate in mandart-core mandart-cli; do
+
+            jq -e \
+              --arg name "$crate" \
+              --arg version "$version" \
+              '.packages[] |
+                select(.name == $name) |
+                (.version == $version) and
+                (.license == "Apache-2.0") and
+                (.publish != [])' \
+              cargo-metadata.json
+
+            echo "PASS: $crate $version"
+
+          done
+
+          rm cargo-metadata.json
+        # WHY: Reject incorrect versions, incorrect license
+        #      metadata, and explicitly nonpublishable crates.
+
+      - name: B3) Inspect crate distribution contents
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cargo package --locked --list -p mandart-core
+          cargo package --locked --list -p mandart-cli
+        # WHY: Record the intended source distribution contents.
+
+      # ========================================================
+      # === C) AUTHENTICATE AND PUBLISH CORE LIBRARY ===
+      # ========================================================
+
+      - name: C1) Authenticate with crates.io
+        id: auth-core
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        # WHY: Exchange GitHub OIDC identity for a short-lived
+        #      crates.io publication credential.
+
+      - name: C2) Publish mandart-core
+        shell: bash
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth-core.outputs.token }}
+        run: |
+          set -euo pipefail
+
+          cargo publish \
+            --locked \
+            --package mandart-core \
+            --registry crates-io
+        # REQ: Publish the computational dependency first.
+        # OBS: Cargo performs package verification before upload.
+
+      # ========================================================
+      # === D) AUTHENTICATE AND PUBLISH NATIVE CLI ===
+      # ========================================================
+
+      - name: D1) Authenticate with crates.io
+        id: auth-cli
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        # WHY: Obtain a fresh short-lived credential before
+        #      publishing the dependent crate.
+
+      - name: D2) Publish mandart-cli
+        shell: bash
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth-cli.outputs.token }}
+        run: |
+          set -euo pipefail
+
+          cargo publish \
+            --locked \
+            --package mandart-cli \
+            --registry crates-io
+        # REQ: mandart-core must already be published.
+        # OBS: Cargo resolves the published core dependency
+        #      when verifying the packaged CLI.
