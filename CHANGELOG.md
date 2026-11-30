@@ -470,6 +470,25 @@ Verify published packages at:
 - <https://www.npmjs.com/>
 - <https://github.com/denisecase/mandart-engine-rust/releases>
 
+If issues with npm:
+
+```bash
+# Authenticate
+npm login --auth-type=web
+npm whoami
+
+# Verify the distribution
+npm publish ./dist-npm/denisecase-mandart-wasm-0.3.0.tgz \
+    --access public --ignore-scripts --dry-run
+
+# Publish
+npm publish ./dist-npm/denisecase-mandart-wasm-0.3.0.tgz \
+    --access public --ignore-scripts
+
+# Verify published
+npm view @denisecase/mandart-wasm@0.3.0 --prefer-online
+```
+
 ## Only As Needed (delete a tag)
 
 Only delete unpublished development tags.
