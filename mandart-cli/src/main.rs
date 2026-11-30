@@ -23,6 +23,12 @@ mod preview;
 fn main() -> ExitCode {
     setup_logging();
 
+    // REQ: Report the engine version without starting batch processing.
+    if matches!(env::args().nth(1).as_deref(), Some("--version" | "-V")) {
+        println!("mandart-cli {}", env!("CARGO_PKG_VERSION"));
+        return ExitCode::SUCCESS;
+    }
+
     let args: Vec<String> = env::args().collect();
 
     // REQ: Preserve existing configuration-driven batch processing.

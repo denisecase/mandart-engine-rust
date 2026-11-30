@@ -13,7 +13,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ---
 
-## [0.4.0] - 2026-11-30 - Unreleased
+## [0.4.0] - 2026-11-30
 
 ### Added
 
@@ -23,11 +23,17 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   and Lanczos3 downsampling.
 - Preview generation resource safeguards and overwrite protection.
 - Regression tests for preview dimensions and image preservation.
+- Native CLI `--version` reporting for provenance records.
 
 ### Fixed
 
 - Support both object-based and array-based MandArt interior color
   representations when loading picture definitions.
+  In 129, the mandColor key is absent.
+  In 3, the mandColor key is an object, with keys id, num, r, g, b and color, with color holding red, green, blue.
+  In 4, the mandColor key is an array of three integers, all [0, 0, 0].
+- Accepted zero color spacing and negative iteration offsets during preview
+  validation so contributed definitions are not rejected.
 
 ---
 
@@ -395,6 +401,10 @@ npx markdownlint-cli2 --fix
 Run in **Git Bash**:
 
 ```bash
+./sit.sh
+
+# OR
+
 cargo check --workspace
 cargo fmt --all
 ./3_build_and_test.sh
@@ -500,15 +510,15 @@ npm login --auth-type=web
 npm whoami
 
 # Verify the distribution
-npm publish ./dist-npm/denisecase-mandart-wasm-0.3.0.tgz \
+npm publish ./dist-npm/denisecase-mandart-wasm-0.4.0.tgz \
     --access public --ignore-scripts --dry-run
 
 # Publish
-npm publish ./dist-npm/denisecase-mandart-wasm-0.3.0.tgz \
+npm publish ./dist-npm/denisecase-mandart-wasm-0.4.0.tgz \
     --access public --ignore-scripts
 
 # Verify published
-npm view @denisecase/mandart-wasm@0.3.0 --prefer-online
+npm view @denisecase/mandart-wasm@0.4.0 --prefer-online
 ```
 
 ## Only As Needed (delete a tag)

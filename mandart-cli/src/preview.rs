@@ -159,18 +159,28 @@ fn validate_inputs(shape: &ArtImageShapeInputs, color: &ArtImageColorInputs) -> 
         || shape.iterations_max < 1.0
         || shape.iterations_max > MAX_ITERATIONS
         || shape.r_sq_limit <= 1.0
-        || shape.d_f_iter_min < 0.0
+        || !shape.d_f_iter_min.is_finite()
     {
         return Err(invalid_input(
             "Invalid or excessive mathematical parameters",
         ));
     }
 
+    // REQ: Accept every spacing value the color-block formula can evaluate.
+    // OBS: block_bound[i] = far * i + mid * i^near, where
+    //      mid = (R - n * far) / n^near and R = iterationsMax - minimum iteration.
+    // WHY: spacingColorFar is a linear width. Zero is valid (pure power-law
+    //      spacing, as in Frame70, Frame69, and Frame29). Negative values give
+    //      negative block widths, so no pixel can fall in those blocks.
+    // WHY: spacingColorNear is an exponent and must be positive. Zero makes
+    //      0^0 = 1 and moves the first boundary above zero. A negative value
+    //      makes 0^near infinite, so no pixel receives a color.
+    // OBS: Contributed definitions use far 0 to 100 and near 4 to 40.
     if color.n_colors == 0
         || color.n_colors != color.colors.len()
         || color.n_blocks == 0
         || color.n_blocks > MAX_COLOR_BLOCKS
-        || color.spacing_color_far <= 0.0
+        || color.spacing_color_far < 0.0
         || color.spacing_color_near <= 0.0
         || !(0.0..=1.0).contains(&color.y_y_input)
     {
@@ -321,6 +331,25 @@ pub fn generate_preview(input: &Path, output: &Path, max_edge: u32) -> io::Resul
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn zero_far_spacing_and_negative_iteration_offset_are_accepted() {
+        // OBS: Contributed definitions such as Frame70 and Frame07 use these values.
+        let picdef = r#"{
+            "imageWidth": 100, "imageHeight": 100, "nBlocks": 10,
+            "xCenter": -0.75, "yCenter": 0, "scale": 90, "theta": 0,
+            "iterationsMax": 300, "rSqLimit": 400, "dFIterMin": -1,
+            "spacingColorFar": 0, "spacingColorNear": 15, "yY": 0,
+            "hues": [{ "num": 1, "r": 0, "g": 255, "b": 0 }]
+        }"#;
+
+        let definition: Value = serde_json::from_str(picdef).unwrap();
+        validate_definition(&definition).unwrap();
+
+        let shape = get_shape_inputs_from_picdef_string(picdef).unwrap();
+        let color = get_color_inputs_from_picdef_string(picdef).unwrap();
+        validate_inputs(&shape, &color).unwrap();
+    }
 
     #[test]
     fn landscape_preview_preserves_aspect_ratio() {
