@@ -21,6 +21,8 @@
 # -o pipefail: in a pipeline like a | b, the pipeline fails if any command in it fails, not just the last one. Without it, cargo metadata | node ... would succeed even if cargo metadata failed.
 set -euo pipefail
 
+# === Task 2. Prepare for Release ===
+
 echo "=== Task 2. Prepare for Release ==="
 
 cargo check --workspace
@@ -37,6 +39,8 @@ bash ./5_release_wasm.sh
 bash ./4_run.sh
 
 cargo run --locked --release --example generate_reference_images
+
+# === Task 3. Inspect package contents ===
 
 echo "=== Task 3. Inspect package contents ==="
 

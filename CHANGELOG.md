@@ -308,8 +308,8 @@ Keep `release-on-tag.yml` enabled.
 
 ```bash
 git status --short
-git tag v0.2.0 -m "0.2.0"
-git push origin v0.2.0
+git tag v0.4.0 -m "0.4.0"
+git push origin v0.4.0
 ```
 
 Verify the GitHub Release.
