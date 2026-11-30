@@ -412,7 +412,8 @@ git commit -m "Prepare X.Y.Z"
 git push -u origin main
 ```
 
-Verify pre-release action runs successfully on GitHub.
+Verify pre-release action runs successfully on
+[GitHub](https://github.com/denisecase/mandart-engine-rust/actions).
 Then, verify the committed core package:
 
 ```bash

@@ -4,7 +4,7 @@
 [![Cargo](https://img.shields.io/badge/Cargo-managed-000000?logo=rust)](https://doc.rust-lang.org/cargo/)
 [![WebAssembly](https://img.shields.io/badge/WebAssembly-WASM-654FF0?logo=webassembly&logoColor=white)](https://webassembly.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-LTS-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![wasm-pack](https://img.shields.io/badge/wasm--pack-enabled-654FF0)](https://rustwasm.github.io/wasm-pack/)
+[![wasm-pack](https://img.shields.io/badge/wasm--pack-enabled-654FF0)](https://github.com/wasm-bindgen/wasm-pack)
 
 [![Pre-release Rust](https://github.com/denisecase/mandart-engine-rust/actions/workflows/pre-release-rust.yml/badge.svg)](https://github.com/denisecase/mandart-engine-rust/actions/workflows/pre-release-rust.yml)
 [![Links](https://github.com/denisecase/mandart-engine-rust/actions/workflows/links.yml/badge.svg)](https://github.com/denisecase/mandart-engine-rust/actions/workflows/links.yml)
