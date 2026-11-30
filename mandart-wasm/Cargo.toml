@@ -25,7 +25,7 @@
 
 [package]
 name = "mandart-wasm"
-version = "0.3.0"
+version = "0.4.0"
 license = "Apache-2.0"
 # WHY: This package is not independently distributed through crates.io.
 publish = false
@@ -47,7 +47,7 @@ authors = ["Bruce H. Johnson", "Denise M. Case"]
 #      CSV handling, and image generation from the core library.
 # WHY: Use the local crate during workspace development
 #      and the registry crate when distributed through crates.io.
-mandart-core = { path = "../mandart-core", version = "0.3.0" }
+mandart-core = { path = "../mandart-core", version = "0.4.0" }
 
 # === Logging ===
 

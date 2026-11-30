@@ -31,6 +31,7 @@ cargo check --workspace --all-features --locked
 echo "=== Build workspace ==="
 
 cargo build --workspace --all-features --locked
+cargo build --release --locked -p mandart-cli
 
 echo "=== Run workspace tests ==="
 

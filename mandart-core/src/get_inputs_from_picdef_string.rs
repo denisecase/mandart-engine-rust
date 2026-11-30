@@ -132,11 +132,23 @@ pub fn get_color_inputs_from_picdef_string(picdef_string: &str) -> io::Result<Ar
         spacing_color_far: parsed["spacingColorFar"].as_f64().unwrap_or(1.0),
         spacing_color_near: parsed["spacingColorNear"].as_f64().unwrap_or(1.0),
         y_y_input: parsed["yY"].as_f64().unwrap_or(0.5),
-        mand_color: [
-            parsed["mandColor"]["r"].as_f64().unwrap_or(0.0),
-            parsed["mandColor"]["g"].as_f64().unwrap_or(0.0),
-            parsed["mandColor"]["b"].as_f64().unwrap_or(0.0),
-        ],
+        // REQ: Support historical and web-generated MandArt definitions.
+        // OBS: Historical definitions may use an RGB object.
+        // OBS: MandArt Web definitions may use an RGB array.
+        // WHY: Preserve the original interior color when generating artwork.
+        mand_color: if let Some(rgb) = parsed["mandColor"].as_array() {
+            [
+                rgb.first().and_then(Value::as_f64).unwrap_or(0.0),
+                rgb.get(1).and_then(Value::as_f64).unwrap_or(0.0),
+                rgb.get(2).and_then(Value::as_f64).unwrap_or(0.0),
+            ]
+        } else {
+            [
+                parsed["mandColor"]["r"].as_f64().unwrap_or(0.0),
+                parsed["mandColor"]["g"].as_f64().unwrap_or(0.0),
+                parsed["mandColor"]["b"].as_f64().unwrap_or(0.0),
+            ]
+        },
         colors, // Add the generated colors field
         hues,   // Keep the sorted hues
     })
@@ -161,4 +173,46 @@ pub fn get_shape_inputs_from_mandart_file(file_path: &str) -> io::Result<ArtImag
 pub fn get_color_inputs_from_mandart_file(file_path: &str) -> io::Result<ArtImageColorInputs> {
     let picdef_string = read_picdef_from_mandart_file(file_path)?;
     get_color_inputs_from_picdef_string(&picdef_string)
+}
+
+// ============================================================
+// === TEST: Historical and web-generated interior colors ===
+// ============================================================
+
+#[cfg(test)]
+mod mand_color_compatibility_tests {
+    use super::*;
+
+    #[test]
+    fn reads_historical_object_interior_color() {
+        let json = r#"{
+            "mandColor": {
+                "r": 25,
+                "g": 100,
+                "b": 200
+            }
+        }"#;
+
+        let color = get_color_inputs_from_picdef_string(json).unwrap();
+
+        assert_eq!(color.mand_color, [25.0, 100.0, 200.0]);
+    }
+
+    #[test]
+    fn reads_web_array_interior_color() {
+        let json = r#"{
+            "mandColor": [25, 100, 200]
+        }"#;
+
+        let color = get_color_inputs_from_picdef_string(json).unwrap();
+
+        assert_eq!(color.mand_color, [25.0, 100.0, 200.0]);
+    }
+
+    #[test]
+    fn missing_interior_color_defaults_to_black() {
+        let color = get_color_inputs_from_picdef_string("{}").unwrap();
+
+        assert_eq!(color.mand_color, [0.0, 0.0, 0.0]);
+    }
 }

@@ -13,6 +13,24 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ---
 
+## [0.4.0] - 2026-11-30 - Unreleased
+
+### Added
+
+- Native CLI preview generation from individual MandArt picture
+  definitions.
+- Aspect-ratio-preserving PNG previews with configurable dimensions
+  and Lanczos3 downsampling.
+- Preview generation resource safeguards and overwrite protection.
+- Regression tests for preview dimensions and image preservation.
+
+### Fixed
+
+- Support both object-based and array-based MandArt interior color
+  representations when loading picture definitions.
+
+---
+
 ## [0.3.0] - 2026-11-30
 
 ### Fixed
@@ -377,6 +395,10 @@ npx markdownlint-cli2 --fix
 Run in **Git Bash**:
 
 ```bash
+cargo check --workspace
+cargo fmt --all
+./3_build_and_test.sh
+
 cargo update
 ./2_install_deps.sh
 
@@ -501,7 +523,8 @@ git push origin :refs/tags/vX.Y.Z
 
 ## Links
 
-[Unreleased]: https://github.com/denisecase/mandart-engine-rust/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/denisecase/mandart-engine-rust/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/denisecase/mandart-engine-rust/releases/tag/v0.4.0
 [0.3.0]: https://github.com/denisecase/mandart-engine-rust/releases/tag/v0.3.0
 [0.2.0]: https://github.com/denisecase/mandart-engine-rust/releases/tag/v0.2.0
 [0.1.0]: https://github.com/denisecase/mandart-engine-rust/releases/tag/v0.1.0

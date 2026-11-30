@@ -15,11 +15,59 @@ use mandart_core::io_utils::list_files_in_dir;
 use std::env;
 use std::fs;
 use std::path::Path;
+use std::process::ExitCode;
+
+mod preview;
 
 /// **Entry point for the CLI application.**
-fn main() {
+fn main() -> ExitCode {
     setup_logging();
+
+    let args: Vec<String> = env::args().collect();
+
+    // REQ: Preserve existing configuration-driven batch processing.
+    // OBS: Preview generation is an additional explicit CLI command.
+    if args.get(1).map(String::as_str) == Some("preview") {
+        return run_preview_command(&args[2..]);
+    }
+
     process_mandart_files();
+
+    ExitCode::SUCCESS
+}
+
+/// Generate a single Gallery preview without exporting a CSV grid.
+///
+/// Usage:
+/// mandart-cli preview INPUT OUTPUT [MAX_EDGE]
+fn run_preview_command(args: &[String]) -> ExitCode {
+    if !(2..=3).contains(&args.len()) {
+        eprintln!(
+            "Usage: mandart-cli preview \
+             INPUT.mandart OUTPUT.png [MAX_EDGE]"
+        );
+
+        return ExitCode::FAILURE;
+    }
+
+    let max_edge = match args.get(2) {
+        Some(value) => match value.parse::<u32>() {
+            Ok(value) if value > 0 => value,
+            _ => {
+                eprintln!("Invalid maximum preview edge.");
+                return ExitCode::FAILURE;
+            }
+        },
+        None => preview::DEFAULT_PREVIEW_MAX_EDGE,
+    };
+
+    match preview::generate_preview(Path::new(&args[0]), Path::new(&args[1]), max_edge) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("ERROR Preview generation failed: {error}");
+            ExitCode::FAILURE
+        }
+    }
 }
 
 /// **Initialize logging for CLI applications.**

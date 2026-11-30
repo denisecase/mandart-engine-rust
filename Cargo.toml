@@ -29,7 +29,7 @@
 
 [package]
 name = "mandart-engine-rust"
-version = "0.3.0"
+version = "0.4.0"
 license = "Apache-2.0"
 # WHY: This package is not independently distributed through crates.io.
 publish = false
@@ -62,7 +62,7 @@ resolver = "3"
 # === Internal Dependencies ===
 
 # WHY: Allow root integration tests to access the core library.
-mandart-core = { path = "mandart-core", version = "0.3.0" }
+mandart-core = { path = "mandart-core", version = "0.4.0" }
 
 # === Encoding ===
 

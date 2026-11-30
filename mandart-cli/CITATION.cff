@@ -11,7 +11,7 @@ message: "If you use this project, please cite it using the information in CITAT
 type: software
 
 title: "MandArt Engine Rust"
-version: "0.3.0"
+version: "0.4.0"
 date-released: "2026-11-30"
 
 authors:

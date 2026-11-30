@@ -244,6 +244,55 @@ generates CSV and PNG output files.
 
 Input and output directories are controlled by `config.toml`.
 
+## Generate Gallery Previews
+
+Generate a PNG preview from a single MandArt picture definition:
+
+```bash
+cargo run --release --locked -p mandart-cli -- \
+    preview input/example.mandart output/example-preview.png
+```
+
+The optional final argument specifies the maximum preview edge in pixels.
+
+```bash
+cargo run --release --locked -p mandart-cli -- \
+    preview input/example.mandart output/example-preview.png 768
+```
+
+The default maximum edge is 512 pixels.
+
+Preview generation:
+
+- Uses the shared MandArt computational engine.
+- Calculates the artwork using its original mathematical and artistic inputs.
+- Preserves image orientation and aspect ratio.
+- Uses Lanczos3 downsampling.
+- Does not enlarge smaller artwork.
+- Does not generate CSV iteration grids.
+- Does not modify source picture definitions.
+- Refuses to overwrite existing images.
+- Returns a nonzero exit status when generation fails.
+
+Generated previews are computational derivatives of the source definitions, not original contributed artwork.
+
+### Developer: Local Preview Generation
+
+Assume repositories are siblings:
+
+parent/
+├── mandart-engine-rust/
+└── MandArt-Discoveries/
+
+Run from mandart-engine-rust:
+
+```bash
+cargo run --release --locked -p mandart-cli -- \
+    preview \
+    "../MandArt-Discoveries/denisecase/Frame19_peacock_2026-11-30T19-27-59-228Z.mandart" \
+    "output/Frame19_peacock_2026-11-30T19-27-59-228Z.png"
+```
+
 ## Updates
 
 ### Update the Rust Toolchain
@@ -428,7 +477,7 @@ Use the optional project shape script to display a concise
 view of the local repository.
 
 ```powershell
-.\shape.ps1
+./shape.ps1
 ```
 
 The project-specific `shape.config.psd1` file collapses large
