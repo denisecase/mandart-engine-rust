@@ -13,6 +13,20 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ---
 
+## [0.3.0] - 2026-11-30
+
+### Fixed
+
+- Corrected mathematical coordinate and rotation conventions to match
+  the original Swift MandArt implementation.
+
+### Changed
+
+- Synchronized workspace package versions.
+- Clarified the historical rotation convention in ROTATION.md.
+
+---
+
 ## [0.2.0] - 2026-11-28
 
 ### Added
@@ -295,35 +309,10 @@ Verify automated Trusted Publishing during the next release.
 
 Follow these steps when creating a new release.
 
-### Task 1. Update release metadata
-
-1. Update `CITATION.cff`: version and release date.
-2. Update `CHANGELOG.md`: move from unreleased, add entry, update links
-3. Update version in `mandart-core/Cargo.toml`.
-4. Update version and core version in `mandart-cli/Cargo.toml`.
-5. Update version and core version in `mandart-wasm/Cargo.toml`.
-6. Update version and core version in `Cargo.toml`.
-
-Synchronize licensing, attribution, and citation files
-for the independently distributed Cargo crates.
-
-Then validate citation metadata.
-
-Run in **Git Bash**:
-
-```bash
-for crate in mandart-core mandart-cli; do
-    cp LICENSE "$crate/"
-    cp NOTICE "$crate/"
-    cp CITATION.cff "$crate/"
-done
-
-uvx cffconvert --validate
-```
-
-### Task 2. Configure and update development tools
+### Task 0. Configure and update development tools (As Needed)
 
 Install or update Node.js as needed.
+
 Run in **PowerShell**:
 
 ```pwsh
@@ -343,38 +332,71 @@ node -p "process.versions.uv"
 which node
 where.exe node
 
-# recommended
-uvx gha-tools autoupdate --pin=all --write .github/workflows
-uvx zizmor@latest .github/ --fix=all
-npx markdownlint-cli2 --fix
+rustup show active-toolchain
+rustc --version
+cargo --version
+wasm-pack --version
 ```
 
-### Task 3. Validate the computational engine
+Update and inspect GitHub Actions workflows.
+
+```bash
+uvx gha-tools autoupdate --pin=all --write .github/workflows
+uvx zizmor@latest .github/ --fix=all
+```
+
+### Task 1. Update release metadata
+
+1. Update `CITATION.cff`: version and release date.
+2. Update `CHANGELOG.md`: move from unreleased, add entry, update links
+3. Update version in `mandart-core/Cargo.toml`.
+4. Update version and core version in `mandart-cli/Cargo.toml`.
+5. Update version and core version in `mandart-wasm/Cargo.toml`.
+6. Update version and core version in `Cargo.toml`.
+
+All four workspace package versions MUST agree.
+
+Synchronize licensing, attribution, and citation files
+for the independently distributed Cargo crates.
 
 Run in **Git Bash**:
 
 ```bash
-cargo generate-lockfile
-cargo fmt --all
+for crate in mandart-core mandart-cli; do
+    cp LICENSE "$crate/"
+    cp NOTICE "$crate/"
+    cp CITATION.cff "$crate/"
+done
 
+uvx cffconvert --validate
+npx markdownlint-cli2 --fix
+```
+
+### Task 2. Prepare for Release
+
+Run in **Git Bash**:
+
+```bash
+cargo update
 ./2_install_deps.sh
+
+cargo fmt --all
+cargo clippy --locked --workspace --all-targets -- -D warnings
+
 ./5_release_wasm.sh
 ./4_run.sh
 
-# Generate native reference images
-cargo clippy --locked --example generate_reference_images -- -D warnings
 cargo run --locked --release --example generate_reference_images
 ```
 
-### Task 4. Inspect package contents
-
-Inspect Cargo distributions before committing release changes.
+### Task 3. Inspect package contents
 
 ```bash
 cargo package --locked --list -p mandart-core --allow-dirty
 cargo package --locked --list -p mandart-cli --allow-dirty
 
 cat public/pkg/package.json
+
 ./6_package_npm.sh
 ```
 
@@ -382,7 +404,7 @@ Verify that version and license match the intended release.
 Review third-party dependency licenses and satisfy applicable
 distribution and attribution requirements before publication.
 
-### Task 5. Commit, push, and verify
+### Task 4. Commit, push, and verify
 
 ```shell
 git add -A
@@ -406,7 +428,7 @@ cargo package --locked -p mandart-cli
 cargo publish --locked -p mandart-cli --dry-run
 ```
 
-### Task 6. Verify registry publication readiness
+### Task 5. Verify registry publication readiness
 
 For established packages, verify that Trusted Publishing
 is configured for each registry.
@@ -431,7 +453,7 @@ For initial registry publication, complete the one-time
 registry registration and publication procedure before relying
 on automated OIDC publication.
 
-### Task 7. Tag and publish
+### Task 6. Tag and publish
 
 After successful verification and registry readiness:
 
@@ -459,7 +481,8 @@ git push origin :refs/tags/vX.Y.Z
 
 ## Links
 
-[Unreleased]: https://github.com/denisecase/mandart-engine-rust/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/denisecase/mandart-engine-rust/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/denisecase/mandart-engine-rust/releases/tag/v0.3.0
 [0.2.0]: https://github.com/denisecase/mandart-engine-rust/releases/tag/v0.2.0
 [0.1.0]: https://github.com/denisecase/mandart-engine-rust/releases/tag/v0.1.0
 

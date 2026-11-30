@@ -22,13 +22,20 @@ pub fn get_grid_from_shape_inputs(shape_inputs: &ArtImageShapeInputs) -> Vec<Vec
     let scale = shape_inputs.scale;
     let x_center = shape_inputs.x_center;
     let y_center = shape_inputs.y_center;
-    let theta_r = std::f64::consts::PI * (-shape_inputs.theta) / 180.0; // needle points up
 
-    // See ROTATION.md for details on the rotation formula - needle SHOULD point left
-    //let theta_rust = -theta_r + std::f64::consts::PI / 2.0; // needle points right
-    //let theta_rust = -theta_r + std::f64::consts::FRAC_PI_2; // needle points right
-    //let theta_rust = -theta_r; // needle points up
-    let theta_rust = -theta_r + std::f64::consts::FRAC_PI_2 + std::f64::consts::PI;
+    // REQ: Preserve the original Swift MandArt rotation convention.
+    // REF: BruceRanger/MandArt
+    // REF: Sources/MandArt/Utilities/ArtImage.swift
+    // REF: ROTATION.md
+    //
+    // OBS: Swift negates picdef.theta when constructing shape inputs.
+    // OBS: Swift uses 3.14159 for pi in its grid calculation.
+    // WHY: Preserve historical artwork geometry, including at high
+    //      magnification and nonzero rotation.
+    // WHY: Intentionally retain Swift's approximation of pi
+    //      to preserve historical artwork geometry.
+    #[allow(clippy::approx_constant)]
+    let theta_rust = 3.14159 * (-shape_inputs.theta) / 180.0;
 
     let r_sq_limit = shape_inputs.r_sq_limit;
     let r_sq_max = (r_sq_limit.sqrt().powi(2) + 2.0).powi(2);
@@ -37,8 +44,16 @@ pub fn get_grid_from_shape_inputs(shape_inputs: &ArtImageShapeInputs) -> Vec<Vec
 
     for (v, row) in iter_grid[..image_height].iter_mut().enumerate() {
         (0..image_width).for_each(|u| {
+            // REQ: Preserve the original Swift mathematical coordinates.
+            // OBS: Swift calculates from the bottom-left origin and
+            //      reverses the row order when creating the bitmap.
+            // OBS: Rust stores the grid in top-down row-major order.
+            // WHY: Convert the raster row to the original mathematical row
+            //      without rotating or transposing the resulting image.
+            let mathematical_v = image_height - 1 - v;
+
             let d_x = (u as f64 - (image_width / 2) as f64) / scale;
-            let d_y = (v as f64 - (image_height / 2) as f64) / scale;
+            let d_y = (mathematical_v as f64 - (image_height / 2) as f64) / scale;
 
             // let x0 = x_center + d_x * theta_r.cos() - d_y * theta_r.sin();
             // let y0 = y_center + d_x * theta_r.sin() + d_y * theta_r.cos();
