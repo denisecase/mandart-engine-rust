@@ -407,6 +407,7 @@ dependencies = [
  "log",
  "mandart-core",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]

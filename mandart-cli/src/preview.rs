@@ -393,4 +393,19 @@ mod tests {
 
         assert_eq!(preview.dimensions(), (512, 465));
     }
+
+    #[test]
+    fn write_new_png_never_replaces_existing_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let output = dir.path().join("existing.png");
+
+        let original = b"Existing artwork";
+        fs::write(&output, original).unwrap();
+
+        let image = RgbImage::new(2, 2);
+        let error = write_new_png(image, &output).unwrap_err();
+
+        assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
+        assert_eq!(fs::read(&output).unwrap(), original);
+    }
 }

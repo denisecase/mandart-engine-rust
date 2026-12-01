@@ -11,6 +11,21 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+### Added
+
+- CLI integration tests covering preview generation, exit codes,
+  source preservation, supported interior color representations,
+  overwrite protection, resource limits, and batch processing.
+- Direct regression test for exclusive preview file creation.
+- Security policy and private vulnerability reporting guidance.
+- Dependabot monitoring for Cargo workspace dependencies.
+
+### Changed
+
+- Remove generated output files and operating system metadata
+  from Git tracking.
+- Remove duplicate Markdown lint configuration.
+
 ---
 
 ## [0.4.0] - 2026-11-30

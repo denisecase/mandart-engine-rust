@@ -78,6 +78,12 @@ env_logger = "0.11.6"
 # WHY: Provide a common logging interface shared with mandart-core.
 log = "0.4.26"
 
+[dev-dependencies]
+
+# WHY: Isolate CLI integration tests from repository inputs and outputs.
+# REQ: Tests must not modify contributed artwork or reference calculations.
+tempfile = "3.17.1"
+
 [[bin]]
 
 # WHY: Explicitly identify the executable and its entry point.
