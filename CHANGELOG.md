@@ -19,6 +19,7 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 - Direct regression test for exclusive preview file creation.
 - Security policy and private vulnerability reporting guidance.
 - Dependabot monitoring for Cargo workspace dependencies.
+- SBOM generation and comparison workflows and scripts.
 
 ### Changed
 
