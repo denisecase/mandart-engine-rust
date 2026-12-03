@@ -6,7 +6,7 @@
 # REQ: Report the SBOMs produced by one successful execution of
 #      .github/workflows/sbom-generation.yml on main.
 # REQ: Read the declared generators and outputs from
-#      .github/sbom-generators.toml.
+#      .github/.security/sbom-generators.toml.
 #
 # WHY: A reader of the generation run sees only artifact names.
 #      This report states, for each SBOM, which generator wrote it,

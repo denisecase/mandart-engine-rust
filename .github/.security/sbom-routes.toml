@@ -1,10 +1,10 @@
 # ============================================================
-# .github/sbom-routes.toml
+# .github/.security/sbom-routes.toml
 # ============================================================
 # REQ: Each route converts one original SBOM into one target SBOM.
 # WHY: Every converter in a given direction receives the same input bytes.
 # OBS: The source artifact names match the
-#      Syft outputs declared in .github/sbom-generators.toml.
+#      Syft outputs declared in .github/.security/sbom-generators.toml.
 # OBS: Route arguments are passed directly to the executable.
 #      {input} and {output} represent individual filesystem paths.
 # ============================================================

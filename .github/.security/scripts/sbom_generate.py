@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-""".github/scripts/sbom_generate.py - Generate the original SBOMs declared in .github/sbom-generators.toml.
+""".github/.security/scripts/sbom_generate.py - Generate the original SBOMs declared in .github/.security/sbom-generators.toml.
 
 Commands:
   plan            Print the job matrix: one entry per declared output.
@@ -21,7 +21,7 @@ import tempfile
 import tomllib
 from pathlib import Path
 
-CONFIG = Path(".github/sbom-generators.toml")
+CONFIG = Path(".github/.security/sbom-generators.toml")
 OUT = Path("generated")
 PLAN = Path("sbom-generation-plan.json")
 VERSION_FIELD = {"cdx": "specVersion", "spdx": "spdxVersion"}

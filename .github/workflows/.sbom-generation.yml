@@ -5,9 +5,9 @@
 #
 # REQ: Generate machine-readable Software Bills of Materials (SBOMs)
 # for the repository on manual request, with every generator declared in
-# .github/sbom-generators.toml.
+# .github/.security/sbom-generators.toml.
 # REQ: Take every generator, package, version, command, and artifact
-# name from .github/sbom-generators.toml.
+# name from .github/.security/sbom-generators.toml.
 #
 # WHY: An SBOM is an inventory of software components and dependencies,
 # analogous to an ingredients list for software.
@@ -64,7 +64,7 @@ jobs:
 
       - name: A2) Read the declared generators
         id: plan
-        run: python3 .github/scripts/sbom_generate.py plan
+        run: python3 .github/.security/scripts/sbom_generate.py plan
         # WHY: One matrix entry per declared output. An invalid TOML file
         # fails here, before any generator runs.
 
@@ -100,7 +100,7 @@ jobs:
 
       - name: A2) Set up Node.js
         if: matrix.node != ''
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ matrix.node }}
         # WHY: Only generators that declare a node version need it.
@@ -111,7 +111,7 @@ jobs:
       - name: B1) Generate ${{ matrix.artifact }}
         env:
           ARTIFACT: ${{ matrix.artifact }}
-        run: python3 .github/scripts/sbom_generate.py generate "$ARTIFACT"
+        run: python3 .github/.security/scripts/sbom_generate.py generate "$ARTIFACT"
         # WHY: The script installs the declared package at the declared
         # version, verifies its checksum, runs the declared command, and
         # checks the document version of the result.

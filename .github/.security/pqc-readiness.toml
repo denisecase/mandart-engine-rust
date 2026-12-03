@@ -1,0 +1,86 @@
+# ============================================================
+# .github/.security/pqc-readiness.toml (CUSTOM, preliminary policy)
+# ============================================================
+# REQ: Classify only explicit algorithm records against versioned rules.
+# WHY: Standards change independently of the evaluator.
+# OBS: Patterns match entire normalized algorithm names (case-insensitive).
+# OBS: A standardized algorithm is not proof of a secure implementation.
+# OBS: Rules are illustrative, not a complete NIST compliance profile.
+# ============================================================
+
+[policy]
+id = "nist-pqc-baseline"
+revision = "0.1.0"
+reference = "https://csrc.nist.gov/pubs/ir/8547/final"
+
+[[rule]]
+id = "rsa"
+pattern = 'RSA(?:[- ]?(?:2048|3072|4096|1024))?(?:[- ]?(?:PSS|OAEP))?'
+status = "QUANTUM_VULNERABLE"
+action = "Determine purpose; evaluate ML-KEM for key establishment or ML-DSA / SLH-DSA for signatures."
+
+[[rule]]
+id = "classical-ec-dh"
+pattern = '(?:ECDH|ECDSA|EdDSA|Ed25519|Ed448|X25519|X448|DH|DSA)(?:[- ]?(?:P-?256|P-?384|P-?521|2048|3072))?'
+status = "QUANTUM_VULNERABLE"
+action = "Determine protocol and purpose; plan migration to an approved post-quantum alternative."
+
+[[rule]]
+id = "ml-kem"
+pattern = 'ML[- ]?KEM(?:[- ]?(?:512|768|1024))?'
+status = "STANDARDIZED_PQC_FAMILY"
+action = "Verify FIPS 203 parameter set, implementation and actual protocol configuration."
+
+[[rule]]
+id = "ml-dsa"
+pattern = 'ML[- ]?DSA(?:[- ]?(?:44|65|87))?'
+status = "STANDARDIZED_PQC_FAMILY"
+action = "Verify FIPS 204 parameter set, implementation and signature policy."
+
+[[rule]]
+id = "slh-dsa"
+pattern = 'SLH[- ]?DSA(?:[- ]SHA(?:2|KE)[- ](?:128|192|256)[SF])?'
+status = "STANDARDIZED_PQC_FAMILY"
+action = "Verify FIPS 205 parameter set, implementation and signature policy."
+
+[[rule]]
+id = "hybrid-example"
+pattern = 'X25519[- ]?ML[- ]?KEM[- ]?768'
+status = "HYBRID_REVIEW"
+action = "Verify the standardized protocol, combiner, negotiation and downgrade protections."
+
+[[rule]]
+id = "symmetric-hash"
+pattern = '(?:AES(?:[- ]?(?:128|192|256))?(?:[- ](?:GCM|CBC|CTR|CCM))?|SHA[- ]?(?:224|256|384|512|3[- ](?:224|256|384|512))|SHAKE[- ]?(?:128|256)|HMAC[- ]SHA[- ]?(?:256|384|512))'
+status = "PARAMETER_PURPOSE_REVIEW"
+action = "Review parameters, construction, intended security strength and usage."
+
+[[rule]]
+id = "legacy"
+pattern = '(?:MD5|SHA[- ]?1|DES|3DES|RC4)'
+status = "LEGACY_REVIEW"
+action = "Investigate actual security purpose and applicable restrictions; do not treat all legacy verification as equivalent."
+
+[[rule]]
+id = "noncrypto"
+pattern = '(?:BASE64|CRC[- ]?32|CRC[- ]?32C)'
+status = "NOT_CRYPTOGRAPHIC"
+action = "Do not count encoding or error detection as security protection."
+
+# WHY: The system boundary is broader than the repository scan.
+#      These are questions to investigate, not assertions of exposure.
+[[scope]]
+id = "application-runtime"
+question = "Native and WASM runtime algorithms, features and use sites"
+
+[[scope]]
+id = "build-release"
+question = "Build tools, registry transport, OIDC, signing and provenance"
+
+[[scope]]
+id = "external-infrastructure"
+question = "GitHub Pages, browser, registry and hosting TLS and trust infrastructure"
+
+[[scope]]
+id = "data-lifetime"
+question = "Confidentiality lifetime, signing validity, and retained artifacts"

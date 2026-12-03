@@ -1,0 +1,45 @@
+# ============================================================
+# .github/.security/cbom-generators.toml (CUSTOM, opt-in generation)
+# ============================================================
+# REQ: Declare the generator, revision, command, scope and output.
+# WHY: The discovery mechanism is a variable of the experiment.
+# OBS: These tools have different coverage. A zero count is not proof
+#      that the application has no cryptographic dependencies.
+# OBS: Registry versions are pinned; registry integrity checks are not
+#      independently pinned release hashes or signature verification.
+#      Treat these as experimental tools until provenance is reviewed.
+# ============================================================
+
+[generator.cargo-cbom]
+package = "cargo-cbom"
+revision = "0.1.1"
+install = "cargo"
+when = ["Cargo.toml"]
+required = false
+scope = "Resolved Cargo workspace; all targets; dev and build dependencies"
+method = "manifest-analysis"
+# WHY: cargo-cbom requires Rust 1.86 or later. The runner uses stable Rust.
+
+[generator.cdxgen]
+package = "@cdxgen/cdxgen"
+revision = "13.9.0"
+install = "npm"
+node = "26"
+when = ["Cargo.toml"]
+required = false
+scope = "Rust repository source and dependency analysis; no host inventory"
+method = "static-analysis"
+# OBS: npm install disables lifecycle scripts. Optional analyzer support
+#      must be checked against controlled fixtures before trusting coverage.
+
+[[output]]
+generator = "cargo-cbom"
+artifact = "cargo-cbom.cdx"
+version = "1.6"
+args = ["cbom", "--format", "cbom", "--output", "{output}", "--all-targets", "--include-dev", "--include-build"]
+
+[[output]]
+generator = "cdxgen"
+artifact = "cdxgen.cdx"
+version = "1.7"
+args = ["-t", "rust", "--include-crypto", "--spec-version", "1.7", "--fail-on-error", "-o", "{output}", "{path}"]

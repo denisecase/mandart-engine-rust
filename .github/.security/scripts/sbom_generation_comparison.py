@@ -6,13 +6,13 @@ to download the SBOMs of one finished generation run
 and write a plain-language report.
 
 Commands:
-  download   Download every output declared in .github/sbom-generators.toml.
+  download   Download every output declared in .github/.security/sbom-generators.toml.
              An output that is missing is reported, not treated as an error.
   report     Write comparison/summary.md, the evidence manifest, and the checksums.
-             If .github/notes/sbom-generation-comparison/{run id}.md exists,
+             If .github/.security/notes/sbom-generation-comparison/{run id}.md exists,
              it is added to the end of the report as the maintainer's interpretation.
 
-The report reads one setting from .github/sbom-generators.toml:
+The report reads one setting from .github/.security/sbom-generators.toml:
   [report] purl_detail_max = N
   A group of 1 to N package URLs (PURLs) is listed in full with its records.
 
@@ -35,7 +35,7 @@ import sbom_generate
 
 OUT = Path("comparison").resolve()
 LOGS = OUT / "logs"
-NOTES = Path(".github/notes/sbom-generation-comparison")  # One note per generation run.
+NOTES = Path(".github/.security/notes/sbom-generation-comparison")  # One note per generation run.
 
 FORMAT_NAME = {"cdx": "CycloneDX", "spdx": "SPDX"}
 RECORD_KIND = {"cdx": "CycloneDX component", "spdx": "SPDX package"}
@@ -297,7 +297,7 @@ def introduction(source_run):
         "- **Generator**: the program that inspects the repository and writes the SBOM.",
         (
             "- **Generator version declared**: the version chosen in "
-            "`.github/sbom-generators.toml`."
+            "`.github/.security/sbom-generators.toml`."
         ),
         (
             "- **Generator version in the SBOM**: the version that the SBOM file itself says "

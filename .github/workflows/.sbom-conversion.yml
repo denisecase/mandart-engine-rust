@@ -5,9 +5,9 @@
 #
 # REQ: Inspect CycloneDX and SPDX artifacts produced by one successful
 #      execution of .github/workflows/sbom-generation.yml on main.
-# REQ: Execute the routes declared in .github/sbom-routes.toml.
+# REQ: Execute the routes declared in .github/.security/sbom-routes.toml.
 # REQ: Evaluate each successful route under every correspondence policy
-#      declared in .github/sbom-correspondence.toml.
+#      declared in .github/.security/sbom-correspondence.toml.
 #
 # WHY: Document-wide PURL counts can agree while individual records differ.
 #      Per-record evaluation reports both preservation and the evidence

@@ -1,0 +1,84 @@
+# ============================================================
+# .github/workflows/cbom-generation.yml (CUSTOM, opt-in generation)
+# ============================================================
+# Updated: 2026-12-03
+# REQ: Generate the CBOMs declared in .github/.security/cbom-generators.toml.
+# WHY: A CBOM records cryptographic assets and discovery evidence.
+# OBS: Does not alter the project, publish packages, or certify security.
+# OBS: Each artifact includes the original document, status and tool log.
+# OBS: Attempt-qualified names prevent mixing reruns.
+
+name: CBOM Generation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read # WHY: Read repository files only.
+
+jobs:
+  plan:
+    name: Plan CBOM generators
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_jobs: ${{ steps.plan.outputs.has_jobs }}
+    steps:
+      - name: A1) Checkout repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: A2) Read declared generators
+        id: plan
+        run: python3 .github/.security/scripts/cbom_generate.py plan
+      - name: A3) Preserve the generation plan
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: cbom-generation-plan-${{ github.run_attempt }}
+          path: cbom-plan/
+          if-no-files-found: error
+
+  generate:
+    name: ${{ matrix.artifact }}
+    needs: plan
+    if: needs.plan.outputs.has_jobs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: ${{ !matrix.required }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      # ============================================================
+      # === A) ASSEMBLE: Checkout and prepare tools ===
+      # ============================================================
+      - name: A1) Checkout repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: A2) Set up Node.js
+        if: matrix.node != ''
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ matrix.node }}
+      # OBS: The hosted Ubuntu runner supplies Cargo and Rust.
+      #      Generator installation is controlled by the TOML file.
+
+      # ============================================================
+      # === B) BUILD: Generate one CBOM ===
+      # ============================================================
+      - name: B1) Generate ${{ matrix.artifact }}
+        env:
+          ARTIFACT: ${{ matrix.artifact }}
+        run: python3 .github/.security/scripts/cbom_generate.py generate "$ARTIFACT"
+
+      # ============================================================
+      # === C) PUBLISH: Preserve the output and status ===
+      # ============================================================
+      - name: C1) Upload CBOM evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ matrix.artifact }}-${{ github.run_attempt }}
+          path: cbom-generated/${{ matrix.artifact }}/
+          if-no-files-found: warn

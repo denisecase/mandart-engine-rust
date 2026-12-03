@@ -1,5 +1,5 @@
 # ============================================================
-# .github/sbom-correspondence.toml
+# .github/.security/sbom-correspondence.toml
 # ============================================================
 # REQ: Correspondence evidence must be independent of the PURL under test.
 # REQ: An authorized match must be unique in both directions.

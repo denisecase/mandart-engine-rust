@@ -1,11 +1,11 @@
 # ============================================================
-# .github/sbom-generators.toml
+# .github/.security/sbom-generators.toml
 # ============================================================
 # REQ: Each generator produces the original SBOMs that the routes in
-#      .github/sbom-routes.toml convert and the policies in
-#      .github/sbom-correspondence.toml evaluate.
+#      .github/.security/sbom-routes.toml convert and the policies in
+#      .github/.security/sbom-correspondence.toml evaluate.
 # REQ: .github/workflows/sbom-generation.yml and
-#      .github/scripts/sbom_generate.py
+#      .github/.security/scripts/sbom_generate.py
 #      read this file.
 #      Edit this file to add a generator or change a version.
 # WHY: The generator is a variable.

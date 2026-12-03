@@ -1,0 +1,20 @@
+# ============================================================
+# .github/.security/cbom-correspondence.toml
+# ============================================================
+# REQ: State exactly what fields a comparison relates.
+# WHY: Equal algorithm names do not establish equal occurrences.
+# OBS: These are descriptor comparisons, NOT authorized identity matches.
+# OBS: Missing values remain unanchorable under the selected policy.
+# ============================================================
+
+[[policy]]
+id = "algorithm-name"
+fields = ["name"]
+
+[[policy]]
+id = "algorithm-parameters-purpose"
+fields = ["name", "parameter_set", "primitive"]
+
+[[policy]]
+id = "algorithm-oid"
+fields = ["oid"]
