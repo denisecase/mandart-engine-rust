@@ -19,7 +19,7 @@
 #      record-level results, configuration, and file checksums.
 # ============================================================
 
-name: SBOM Conversion and PURL Preservation
+name:  SBOM Conversion and PURL Preservation
 
 on:
   workflow_dispatch:

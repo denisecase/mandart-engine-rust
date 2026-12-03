@@ -36,7 +36,7 @@
 # so the action versions stay pinned here.
 
 # Name shown in the repository Actions tab.
-name: SBOM Generation
+name: SE SBOM Generation
 
 on:
   workflow_dispatch: # WHY: Opt-in. Run from the Actions tab when needed.

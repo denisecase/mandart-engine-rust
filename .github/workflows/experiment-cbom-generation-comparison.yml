@@ -8,7 +8,7 @@
 #      A configuration, provenance, or reporting error fails the workflow.
 # OBS: Run all jobs when rerunning generation; partial reruns may lack a plan.
 
-name: CBOM Generation Comparison
+name: SE CBOM Generation Comparison
 
 on:
   workflow_dispatch:
@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   report:
-    name: CBOM Generation Comparison
+    name: SE CBOM Generation Comparison
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

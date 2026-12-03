@@ -19,7 +19,7 @@
 #      fails this workflow.
 # ============================================================
 
-name: SBOM Generation Comparison
+name: SE SBOM Generation Comparison
 
 on:
   workflow_dispatch:

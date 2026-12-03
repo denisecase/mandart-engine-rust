@@ -8,7 +8,7 @@
 # OBS: Each artifact includes the original document, status and tool log.
 # OBS: Attempt-qualified names prevent mixing reruns.
 
-name: CBOM Generation
+name: SE CBOM Generation
 
 on:
   workflow_dispatch:
